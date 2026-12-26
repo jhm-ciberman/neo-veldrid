@@ -7,7 +7,7 @@ public struct WindowCreateInfo
     public int WindowWidth;
     public int WindowHeight;
     public WindowState WindowInitialState;
-    public string WindowTitle;
+    public string? WindowTitle;
 
     public WindowCreateInfo(
         int x,
@@ -15,7 +15,7 @@ public struct WindowCreateInfo
         int windowWidth,
         int windowHeight,
         WindowState windowInitialState,
-        string windowTitle)
+        string? windowTitle)
     {
         X = x;
         Y = y;

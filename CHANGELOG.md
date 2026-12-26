@@ -13,6 +13,10 @@ In addition to SemVer defaults, an "Internal" section is used to denote changes 
 
 - [ImGui] Added `ImGuiRenderer.RenderLastFrame`, which draws the last rendered ImGui frame again into another framebuffer, such as a screenshot or a second view. The framebuffer can have a different size and format.
 
+### Changed
+
+- [ImageSharp][RenderDoc][StartupUtilities] The public API now has nullable reference type annotations. Projects with nullable enabled may see new compiler warnings.
+
 ### Fixed
 
 - [ImGui] `ImGuiRenderer.GetOrCreateImGuiBinding` no longer returns a disposed binding after `DestroyDeviceObjects` and `CreateDeviceResources`.

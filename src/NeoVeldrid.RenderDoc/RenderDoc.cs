@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -343,19 +344,19 @@ public unsafe class RenderDoc
     /// <summary>
     /// Attempts to load RenderDoc using system-default names and paths.
     /// </summary>
-    /// <param name="renderDoc">If successful, this parameter contains a loaded <see cref="RenderDoc"/> instance.</param>
+    /// <param name="renderDoc">If successful, this parameter contains a loaded <see cref="RenderDoc"/> instance; otherwise, null.</param>
     /// <returns>Whether or not RenderDoc was successfully loaded.</returns>
-    public static bool Load(out RenderDoc renderDoc) => Load(GetLibNames(), out renderDoc);
+    public static bool Load([NotNullWhen(true)] out RenderDoc? renderDoc) => Load(GetLibNames(), out renderDoc);
 
     /// <summary>
     /// Attempts to load RenderDoc from the given path.
     /// </summary>
     /// <param name="renderDocLibPath">The path to the RenderDoc shared library.</param>
-    /// <param name="renderDoc">If successful, this parameter contains a loaded <see cref="RenderDoc"/> instance.</param>
+    /// <param name="renderDoc">If successful, this parameter contains a loaded <see cref="RenderDoc"/> instance; otherwise, null.</param>
     /// <returns>Whether or not RenderDoc was successfully loaded.</returns>
-    public static bool Load(string renderDocLibPath, out RenderDoc renderDoc) => Load(new[] { renderDocLibPath }, out renderDoc);
+    public static bool Load(string renderDocLibPath, [NotNullWhen(true)] out RenderDoc? renderDoc) => Load(new[] { renderDocLibPath }, out renderDoc);
 
-    private static bool Load(string[] renderDocLibPaths, out RenderDoc renderDoc)
+    private static bool Load(string[] renderDocLibPaths, [NotNullWhen(true)] out RenderDoc? renderDoc)
     {
         try
         {
@@ -382,7 +383,7 @@ public unsafe class RenderDoc
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
         {
             List<string> paths = new List<string>();
-            string programFiles = Environment.GetEnvironmentVariable("ProgramFiles");
+            string? programFiles = Environment.GetEnvironmentVariable("ProgramFiles");
             if (programFiles != null)
             {
                 string systemInstallPath = Path.Combine(programFiles, "RenderDoc", "renderdoc.dll");
