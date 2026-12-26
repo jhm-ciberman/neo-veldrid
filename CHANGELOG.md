@@ -9,6 +9,14 @@ In addition to SemVer defaults, an "Internal" section is used to denote changes 
 
 ## [Unreleased]
 
+### Added
+
+- [ImGui] Added `ImGuiRenderer.RenderLastFrame`, which draws the last rendered ImGui frame again into another framebuffer, such as a screenshot or a second view. The framebuffer can have a different size and format.
+
+### Fixed
+
+- [ImGui] `ImGuiRenderer.GetOrCreateImGuiBinding` no longer returns a disposed binding after `DestroyDeviceObjects` and `CreateDeviceResources`.
+
 ## [1.3.1] - 2026-10-26
 
 A stability release with fixes for threaded SDL2 windows and for Vulkan swapchains and buffer updates.

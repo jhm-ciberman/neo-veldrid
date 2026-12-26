@@ -11,6 +11,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <ProjectReference Include="$(RootDir)\src\NeoVeldrid.ImGui\NeoVeldrid.ImGui.csproj" />
         <ProjectReference Include="$(RootDir)\src\NeoVeldrid.RenderDoc\NeoVeldrid.RenderDoc.csproj" />
         <ProjectReference Include="$(RootDir)\src\NeoVeldrid.StartupUtilities\NeoVeldrid.StartupUtilities.csproj" />
         <ProjectReference Include="$(RootDir)\src\NeoVeldrid.Utilities\NeoVeldrid.Utilities.csproj" />

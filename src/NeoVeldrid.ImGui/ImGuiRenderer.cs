@@ -26,7 +26,9 @@ public class ImGuiRenderer : IDisposable
     private Shader _fragmentShader;
     private ResourceLayout _layout;
     private ResourceLayout _textureLayout;
+    private GraphicsPipelineDescription _pipelineDescription;
     private Pipeline _pipeline;
+    private Dictionary<OutputDescription, Pipeline> _pipelinesByOutput;
     private ResourceSet _mainResourceSet;
     private ResourceSet _fontTextureResourceSet;
     private IntPtr _fontAtlasID = (IntPtr)1;
@@ -164,7 +166,7 @@ public class ImGuiRenderer : IDisposable
             new ResourceLayoutElementDescription("MainTexture", ResourceKind.TextureReadOnly, ShaderStages.Fragment)));
         _textureLayout.Name = "ImGui.NET Texture Layout";
 
-        GraphicsPipelineDescription pd = new GraphicsPipelineDescription(
+        _pipelineDescription = new GraphicsPipelineDescription(
             BlendStateDescription.SingleAlphaBlend,
             new DepthStencilStateDescription(false, false, ComparisonKind.Always),
             new RasterizerStateDescription(FaceCullMode.None, PolygonFillMode.Solid, FrontFace.Clockwise, true, true),
@@ -180,8 +182,8 @@ public class ImGuiRenderer : IDisposable
             new ResourceLayout[] { _layout, _textureLayout },
             outputDescription,
             ResourceBindingModel.Default);
-        _pipeline = factory.CreateGraphicsPipeline(ref pd);
-        _pipeline.Name = "ImGui.NET Pipeline";
+        _pipelinesByOutput = new Dictionary<OutputDescription, Pipeline>();
+        _pipeline = GetOrCreatePipeline(factory, outputDescription);
 
         _mainResourceSet = factory.CreateResourceSet(new ResourceSetDescription(_layout,
             _projMatrixBuffer,
@@ -189,6 +191,20 @@ public class ImGuiRenderer : IDisposable
         _mainResourceSet.Name = "ImGui.NET Main Resource Set";
 
         RecreateFontDeviceTexture(gd);
+    }
+
+    private Pipeline GetOrCreatePipeline(ResourceFactory factory, OutputDescription outputDescription)
+    {
+        if (!_pipelinesByOutput.TryGetValue(outputDescription, out Pipeline pipeline))
+        {
+            GraphicsPipelineDescription pd = _pipelineDescription;
+            pd.Outputs = outputDescription;
+            pipeline = factory.CreateGraphicsPipeline(ref pd);
+            pipeline.Name = "ImGui.NET Pipeline";
+            _pipelinesByOutput.Add(outputDescription, pipeline);
+        }
+
+        return pipeline;
     }
 
     /// <summary>
@@ -392,8 +408,34 @@ public class ImGuiRenderer : IDisposable
         {
             _frameBegun = false;
             ImGui.Render();
-            RenderImDrawData(ImGui.GetDrawData(), gd, cl);
+            RenderImDrawData(ImGui.GetDrawData(), gd, cl, _pipeline, ImGui.GetIO().DisplayFramebufferScale);
         }
+    }
+
+    /// <summary>
+    /// Draws the last rendered ImGui frame again, scaled to fill the given framebuffer.
+    /// </summary>
+    /// <remarks>
+    /// Call it after <see cref="Render"/> and before the next <see cref="Update(float, InputSnapshot)"/>.
+    /// At any other time there is no rendered frame, and nothing is drawn.
+    /// </remarks>
+    /// <param name="gd">The GraphicsDevice used to create and update resources.</param>
+    /// <param name="cl">The CommandList to record into. The given framebuffer becomes its active framebuffer, with full viewports.</param>
+    /// <param name="target">The framebuffer to draw into. Its size and formats can differ from those of the renderer.</param>
+    public unsafe void RenderLastFrame(GraphicsDevice gd, CommandList cl, Framebuffer target)
+    {
+        cl.SetFramebuffer(target);
+        cl.SetFullViewports();
+
+        ImDrawDataPtr drawData = ImGui.GetDrawData();
+        if (drawData.NativePtr == null)
+        {
+            return;
+        }
+
+        Pipeline pipeline = GetOrCreatePipeline(gd.ResourceFactory, target.OutputDescription);
+        Vector2 clipScale = new Vector2(target.Width, target.Height) / drawData.DisplaySize;
+        RenderImDrawData(drawData, gd, cl, pipeline, clipScale);
     }
 
     /// <summary>
@@ -638,7 +680,7 @@ public class ImGuiRenderer : IDisposable
         }
     }
 
-    private unsafe void RenderImDrawData(ImDrawDataPtr draw_data, GraphicsDevice gd, CommandList cl)
+    private unsafe void RenderImDrawData(ImDrawDataPtr draw_data, GraphicsDevice gd, CommandList cl, Pipeline pipeline, Vector2 clipScale)
     {
         uint vertexOffsetInVertices = 0;
         uint indexOffsetInElements = 0;
@@ -701,10 +743,8 @@ public class ImGuiRenderer : IDisposable
 
         cl.SetVertexBuffer(0, _vertexBuffer);
         cl.SetIndexBuffer(_indexBuffer, IndexFormat.UInt16);
-        cl.SetPipeline(_pipeline);
+        cl.SetPipeline(pipeline);
         cl.SetGraphicsResourceSet(0, _mainResourceSet);
-
-        draw_data.ScaleClipRects(ImGui.GetIO().DisplayFramebufferScale);
 
         // Render command lists
         int vtx_offset = 0;
@@ -733,12 +773,13 @@ public class ImGuiRenderer : IDisposable
                         }
                     }
 
+                    Vector4 clipRect = pcmd.ClipRect * new Vector4(clipScale, clipScale.X, clipScale.Y);
                     cl.SetScissorRect(
                         0,
-                        (uint)pcmd.ClipRect.X,
-                        (uint)pcmd.ClipRect.Y,
-                        (uint)(pcmd.ClipRect.Z - pcmd.ClipRect.X),
-                        (uint)(pcmd.ClipRect.W - pcmd.ClipRect.Y));
+                        (uint)clipRect.X,
+                        (uint)clipRect.Y,
+                        (uint)clipRect.Z - (uint)clipRect.X,
+                        (uint)clipRect.W - (uint)clipRect.Y);
 
                     cl.DrawIndexed(pcmd.ElemCount, 1, pcmd.IdxOffset + (uint)idx_offset, (int)(pcmd.VtxOffset + vtx_offset), 0);
                 }
@@ -762,14 +803,15 @@ public class ImGuiRenderer : IDisposable
         _fragmentShader.Dispose();
         _layout.Dispose();
         _textureLayout.Dispose();
-        _pipeline.Dispose();
         _mainResourceSet.Dispose();
         _fontTextureResourceSet.Dispose();
 
-        foreach (IDisposable resource in _ownedResources)
+        foreach (Pipeline pipeline in _pipelinesByOutput.Values)
         {
-            resource.Dispose();
+            pipeline.Dispose();
         }
+
+        ClearCachedImageResources();
     }
 
     private struct ResourceSetInfo
