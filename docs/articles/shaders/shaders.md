@@ -23,6 +23,10 @@ In most cases, you will want to write your shader code only once, in a single la
 
 NeoVeldrid supports "Specialization Constants", which enable you to create Shaders with parameterized behavior that can be "specialized" when a [Pipeline](xref:NeoVeldrid.Pipeline) is created, with no runtime overhead. See the [Specialization Constants](xref:specialization-constants) article for more information.
 
+## Push Constants
+
+Push constants are a small block of data that you can change between draw calls without creating a [DeviceBuffer](xref:NeoVeldrid.DeviceBuffer) or a [ResourceSet](xref:NeoVeldrid.ResourceSet). See the [Push Constants](xref:push-constants) article for more information.
+
 ## Shader Resources
 
 Shader objects have a unique relationship with [ResourceLayouts](xref:NeoVeldrid.ResourceLayout) and [ResourceSets](xref:NeoVeldrid.ResourceSet). When creating a Pipeline, the provided [ResourceLayouts](xref:NeoVeldrid.GraphicsPipelineDescription#NeoVeldrid_GraphicsPipelineDescription_ResourceLayouts) must match the actual resource types that are specified in the shader code.

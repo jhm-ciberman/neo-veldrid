@@ -91,6 +91,9 @@ internal unsafe class OpenGLNoAllocCommandEntryList : OpenGLCommandEntryList, ID
     private const byte InsertDebugMarkerEntryID = 26;
     private static readonly uint InsertDebugMarkerEntrySize = Util.USizeOf<NoAllocInsertDebugMarkerEntry>();
 
+    private const byte SetGraphicsPushConstantsEntryID = 27;
+    private static readonly uint SetGraphicsPushConstantsEntrySize = Util.USizeOf<NoAllocSetGraphicsPushConstantsEntry>();
+
     public OpenGLCommandList Parent { get; }
 
     public OpenGLNoAllocCommandEntryList(OpenGLCommandList cl)
@@ -334,6 +337,11 @@ internal unsafe class OpenGLNoAllocCommandEntryList : OpenGLCommandEntryList, ID
                         (IntPtr)dataPtr, ube.StagingBlockSize);
                     currentOffset += UpdateBufferEntrySize;
                     break;
+                case SetGraphicsPushConstantsEntryID:
+                    NoAllocSetGraphicsPushConstantsEntry sgpce = Unsafe.ReadUnaligned<NoAllocSetGraphicsPushConstantsEntry>(entryBasePtr);
+                    executor.SetGraphicsPushConstants((IntPtr)sgpce.Data, sgpce.SizeInBytes);
+                    currentOffset += SetGraphicsPushConstantsEntrySize;
+                    break;
                 case CopyBufferEntryID:
                     NoAllocCopyBufferEntry cbe = Unsafe.ReadUnaligned<NoAllocCopyBufferEntry>(entryBasePtr);
                     executor.CopyBuffer(
@@ -530,6 +538,12 @@ internal unsafe class OpenGLNoAllocCommandEntryList : OpenGLCommandEntryList, ID
         _stagingBlocks.Add(stagingBlock);
         NoAllocUpdateBufferEntry entry = new NoAllocUpdateBufferEntry(Track(buffer), bufferOffsetInBytes, stagingBlock, sizeInBytes);
         AddEntry(UpdateBufferEntryID, ref entry);
+    }
+
+    public void SetGraphicsPushConstants(IntPtr source, uint sizeInBytes)
+    {
+        NoAllocSetGraphicsPushConstantsEntry entry = new NoAllocSetGraphicsPushConstantsEntry(source, sizeInBytes);
+        AddEntry(SetGraphicsPushConstantsEntryID, ref entry);
     }
 
     public void CopyBuffer(DeviceBuffer source, uint sourceOffset, DeviceBuffer destination, uint destinationOffset, uint sizeInBytes)

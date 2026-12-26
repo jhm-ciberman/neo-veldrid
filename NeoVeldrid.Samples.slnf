@@ -15,6 +15,7 @@
       "samples\\techniques\\ImageTint\\ImageTint.csproj",
       "samples\\techniques\\Instancing\\Instancing.csproj",
       "samples\\techniques\\Offscreen\\Offscreen.csproj",
+      "samples\\techniques\\PushConstants\\PushConstants.csproj",
       "samples\\techniques\\TexturedCube\\TexturedCube.csproj",
     ]
   }

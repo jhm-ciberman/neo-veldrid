@@ -41,6 +41,7 @@ These functions are platform-specific, and different operating systems vary in h
 | [Framebuffer](xref:NeoVeldrid.Framebuffer) | [Framebuffer objects](https://www.khronos.org/opengl/wiki/Framebuffer_Object).aspx) | |
 | [ResourceLayout](xref:NeoVeldrid.ResourceLayout) | None | The OpenGL backend uses the information from a ResourceLayout to determine which uniform locations a particular resource corresponds to, by name. |
 | [ResourceSet](xref:NeoVeldrid.ResourceSet) | None | The OpenGL backend simply uses the individual resources contained in a ResourceSet to bind to a program. The slots are determined using information from the associated ResourceLayout. |
+| [Push constants](xref:push-constants) | [Uniform buffer objects](https://www.khronos.org/opengl/wiki/Uniform_Buffer_Object) | Emulated with one uniform buffer per Pipeline. |
 | [Swapchain](xref:NeoVeldrid.GraphicsDevice#NeoVeldrid_GraphicsDevice_SwapchainFramebuffer) | None (implicit) | An OpenGL swapchain is not explicitly created by the user, nor can it be directly accessed or managed. Instead, it is part of the OpenGL context created by the host system.
 
 ## Notes

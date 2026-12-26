@@ -715,6 +715,16 @@ internal unsafe class OpenGLCommandExecutor
             totalVertexElements += (uint)_graphicsPipeline.VertexLayouts[i].Elements.Length;
         }
         Util.EnsureArrayMinimumSize(ref _vertexAttribDivisors, totalVertexElements);
+
+        // Push constants
+        if (_graphicsPipeline.PushConstantsBuffer != null)
+        {
+            _gl.BindBufferBase(
+                BufferTargetARB.UniformBuffer,
+                _graphicsPipeline.PushConstantsBinding,
+                _graphicsPipeline.PushConstantsBuffer.Buffer);
+            CheckLastError();
+        }
     }
 
     public void GenerateMipmaps(Texture texture)
@@ -840,6 +850,15 @@ internal unsafe class OpenGLCommandExecutor
             _computeResourceSets[slot].Offsets.Dispose();
             _computeResourceSets[slot] = new BoundResourceSetInfo(rs, dynamicOffsetCount, ref dynamicOffsets);
             _newComputeResourceSets[slot] = true;
+        }
+    }
+
+    public void SetGraphicsPushConstants(IntPtr dataPtr, uint sizeInBytes)
+    {
+        // The shaders of the active Pipeline may not use push constants.
+        if (_graphicsPipeline.PushConstantsBuffer != null)
+        {
+            UpdateBuffer(_graphicsPipeline.PushConstantsBuffer, 0, dataPtr, sizeInBytes);
         }
     }
 

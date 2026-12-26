@@ -11,6 +11,8 @@ namespace NeoVeldrid.OpenGL;
 internal unsafe class OpenGLPipeline : Pipeline, OpenGLDeferredResource
 {
     private const uint GL_INVALID_INDEX = 0xFFFFFFFF;
+    // NeoVeldrid.SPIRV gives this name to the push constant blocks of the shaders it generates.
+    private const string PushConstantsBlockName = "_PushConstants";
     private readonly OpenGLGraphicsDevice _gd;
     private GL _gl => _gd.GL;
 
@@ -39,6 +41,15 @@ internal unsafe class OpenGLPipeline : Pipeline, OpenGLDeferredResource
     public int[] VertexStrides { get; }
 
     public uint Program => _program;
+
+    /// <summary>
+    /// The uniform buffer which stores the push constants, or null if the shaders don't use them.
+    /// </summary>
+    public OpenGLBuffer PushConstantsBuffer { get; private set; }
+    /// <summary>
+    /// The uniform buffer binding point used by <see cref="PushConstantsBuffer"/>.
+    /// </summary>
+    public uint PushConstantsBinding { get; private set; }
 
     public uint GetUniformBufferCount(uint setSlot) => _setInfos[setSlot].UniformBufferCount;
     public uint GetShaderStorageBufferCount(uint setSlot) => _setInfos[setSlot].ShaderStorageBufferCount;
@@ -159,6 +170,53 @@ internal unsafe class OpenGLPipeline : Pipeline, OpenGLDeferredResource
         }
 
         ProcessResourceSetLayouts(ResourceLayouts);
+        CreatePushConstantsBuffer();
+    }
+
+    private void CreatePushConstantsBuffer()
+    {
+        // A regular uniform buffer can have the same name. It is bound from its ResourceSet instead.
+        foreach (ResourceLayout layout in ResourceLayouts)
+        {
+            OpenGLResourceLayout glLayout = Util.AssertSubtype<ResourceLayout, OpenGLResourceLayout>(layout);
+            foreach (ResourceLayoutElementDescription element in glLayout.Elements)
+            {
+                if (element.Name == PushConstantsBlockName)
+                {
+                    return;
+                }
+            }
+        }
+
+        uint blockIndex = _gl.GetUniformBlockIndex(_program, PushConstantsBlockName);
+        CheckLastError();
+        if (blockIndex == GL_INVALID_INDEX)
+        {
+            return;
+        }
+
+        int blockSize;
+        _gl.GetActiveUniformBlock(_program, blockIndex, UniformBlockPName.DataSize, out blockSize);
+        CheckLastError();
+        if (blockSize > CommandList.MaxPushConstantsSize)
+        {
+            throw new NeoVeldridException(
+                $"The push constant block of the shaders is {blockSize} bytes, but it can't be larger than {CommandList.MaxPushConstantsSize} bytes.");
+        }
+
+        // The uniform buffers of the ResourceSets use the first binding points.
+        uint binding = 0;
+        for (uint i = 0; i < ResourceLayouts.Length; i++)
+        {
+            binding += GetUniformBufferCount(i);
+        }
+
+        _gl.UniformBlockBinding(_program, blockIndex, binding);
+        CheckLastError();
+
+        PushConstantsBinding = binding;
+        PushConstantsBuffer = new OpenGLBuffer(_gd, CommandList.MaxPushConstantsSize, BufferUsage.UniformBuffer | BufferUsage.Dynamic);
+        PushConstantsBuffer.EnsureResourcesCreated();
     }
 
     int GetAttribLocation(string elementName)
@@ -441,6 +499,7 @@ internal unsafe class OpenGLPipeline : Pipeline, OpenGLDeferredResource
             _disposed = true;
             _gl.DeleteProgram(_program);
             CheckLastError();
+            PushConstantsBuffer?.DestroyGLResources();
         }
     }
 }

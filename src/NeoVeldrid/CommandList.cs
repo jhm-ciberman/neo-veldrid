@@ -23,6 +23,9 @@ namespace NeoVeldrid;
 /// </summary>
 public abstract class CommandList : DeviceResource, IDisposable
 {
+    // Vulkan guarantees at least this many bytes of push constants on every device.
+    internal const uint MaxPushConstantsSize = 128;
+
     private readonly GraphicsDeviceFeatures _features;
     private readonly uint _uniformBufferAlignment;
     private readonly uint _structuredBufferAlignment;
@@ -382,6 +385,52 @@ public abstract class CommandList : DeviceResource, IDisposable
         }
     }
 #endif
+
+    /// <summary>
+    /// Sets the push constants used by the active graphics <see cref="Pipeline"/>.
+    /// This function must be used with a blittable value type <typeparamref name="T"/>.
+    /// The value must cover the whole push constant block declared in the shaders. Its size must be a multiple of 4 bytes,
+    /// and at most 128 bytes.
+    /// When a new graphics Pipeline is set, or <see cref="Begin"/> is called, the push constants become invalidated and must
+    /// be set again.
+    /// </summary>
+    /// <typeparam name="T">The type of the push constants.</typeparam>
+    /// <param name="value">A reference to the value to set.</param>
+    public unsafe void SetGraphicsPushConstants<T>(ref T value) where T : unmanaged
+    {
+        fixed (T* ptr = &value)
+        {
+            SetGraphicsPushConstants((IntPtr)ptr, (uint)sizeof(T));
+        }
+    }
+
+    /// <summary>
+    /// Sets the push constants used by the active graphics <see cref="Pipeline"/>.
+    /// The data must cover the whole push constant block declared in the shaders. Its size must be a multiple of 4 bytes,
+    /// and at most 128 bytes.
+    /// When a new graphics Pipeline is set, or <see cref="Begin"/> is called, the push constants become invalidated and must
+    /// be set again.
+    /// </summary>
+    /// <param name="source">A pointer to the start of the data to set.</param>
+    /// <param name="sizeInBytes">The total size of the data, in bytes.</param>
+    public void SetGraphicsPushConstants(IntPtr source, uint sizeInBytes)
+    {
+#if VALIDATE_USAGE
+        if (_graphicsPipeline == null)
+        {
+            throw new NeoVeldridException($"A graphics Pipeline must be active before {nameof(SetGraphicsPushConstants)} can be called.");
+        }
+#endif
+        if (sizeInBytes == 0 || sizeInBytes > MaxPushConstantsSize || sizeInBytes % 4 != 0)
+        {
+            throw new NeoVeldridException(
+                $"The size of the push constants must be a multiple of 4 between 4 and {MaxPushConstantsSize} bytes, but it is {sizeInBytes}.");
+        }
+
+        SetGraphicsPushConstantsCore(source, sizeInBytes);
+    }
+
+    private protected abstract void SetGraphicsPushConstantsCore(IntPtr source, uint sizeInBytes);
 
     /// <summary>
     /// Sets the active <see cref="Framebuffer"/> which will be rendered to.

@@ -1,3 +1,4 @@
+using System.Text;
 using Xunit;
 
 namespace NeoVeldrid.SPIRV.Tests;
@@ -115,6 +116,41 @@ public class CompilationTests
                fsBytes,
                target,
                new CrossCompileOptions(false, false)));
+    }
+
+    [Theory]
+    [InlineData(CrossCompileTarget.HLSL, "register(b13")]
+    [InlineData(CrossCompileTarget.GLSL, "uniform _PushConstants")]
+    [InlineData(CrossCompileTarget.ESSL, "uniform _PushConstants")]
+    public void PushConstants_UseReservedNameOrRegister(CrossCompileTarget target, string expected)
+    {
+        VertexFragmentCompilationResult result = CompilePushConstants("mat4 Transform; vec4 Color;", target);
+        Assert.Contains(expected, result.FragmentShader);
+    }
+
+    [Theory]
+    [InlineData(CrossCompileTarget.HLSL)]
+    [InlineData(CrossCompileTarget.GLSL)]
+    [InlineData(CrossCompileTarget.ESSL)]
+    public void PushConstants_LargerThan128Bytes_Fails(CrossCompileTarget target)
+    {
+        Assert.Throws<SpirvCompilationException>(() =>
+            CompilePushConstants("mat4 A; mat4 B; vec4 Color;", target));
+    }
+
+    private static VertexFragmentCompilationResult CompilePushConstants(string members, CrossCompileTarget target)
+    {
+        string fragmentCode = $@"
+#version 450
+layout(push_constant) uniform DrawInfo {{ {members} }} Draw;
+layout(location = 0) out vec4 OutColor;
+void main() {{ OutColor = Draw.Color; }}
+";
+        return SpirvCompilation.CompileVertexFragment(
+            TestUtil.LoadBytes("empty.vert"),
+            Encoding.ASCII.GetBytes(fragmentCode),
+            target,
+            new CrossCompileOptions(false, false));
     }
 
     [Theory]
