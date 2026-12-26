@@ -961,7 +961,6 @@ internal unsafe class OpenGLCommandExecutor
                     glTexViewRW.EnsureResourcesCreated();
                     if (pipeline.GetTextureBindingInfo(slot, element, out OpenGLTextureBindingSlotInfo imageBindingInfo))
                     {
-                        // Use bit operations to avoid boxing
                         var layered = (texViewRW.Target.Usage & TextureUsage.Cubemap) != 0 || texViewRW.ArrayLayers > 1;
 
                         if (layered && (texViewRW.BaseArrayLayer > 0
