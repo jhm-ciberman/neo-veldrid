@@ -169,7 +169,7 @@ public class ImageSharpCubemapTexture
                     Format,
                     TextureUsage.Sampled | TextureUsage.Cubemap));
 
-        byte[] rentedBuffer = null;
+        byte[]? rentedBuffer = null;
         try
         {
             uint[] faceArrayLayers = { PositiveXArrayLayer, NegativeXArrayLayer, PositiveYArrayLayer, NegativeYArrayLayer, PositiveZArrayLayer, NegativeZArrayLayer };

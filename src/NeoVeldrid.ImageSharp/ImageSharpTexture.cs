@@ -78,7 +78,7 @@ public class ImageSharpTexture
         CommandList cl = gd.ResourceFactory.CreateCommandList();
         cl.Begin();
 
-        byte[] rentedBuffer = null;
+        byte[]? rentedBuffer = null;
         try
         {
             for (uint level = 0; level < MipLevels; level++)
@@ -150,7 +150,7 @@ public class ImageSharpTexture
         Texture tex = factory.CreateTexture(TextureDescription.Texture2D(
             Width, Height, MipLevels, 1, Format, TextureUsage.Sampled));
 
-        byte[] rentedBuffer = null;
+        byte[]? rentedBuffer = null;
         try
         {
             for (int level = 0; level < MipLevels; level++)
