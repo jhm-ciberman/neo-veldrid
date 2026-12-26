@@ -1,3 +1,4 @@
 ﻿using Xunit;
+using Xunit.Sdk;
 
-[assembly: CollectionBehavior(DisableTestParallelization = true)]
+[assembly: Xunit.v3.Parallelization(Mode = ParallelMode.None)]
