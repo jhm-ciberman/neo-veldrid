@@ -8,7 +8,7 @@ public class SimpleMeshDataProvider : MeshData
 {
     public VertexPositionNormalTexture[] Vertices { get; }
     public ushort[] Indices { get; }
-    public string MaterialName { get; }
+    public string? MaterialName { get; }
 
     public SimpleMeshDataProvider(VertexPositionNormalTexture[] vertices, ushort[] indices)
     {

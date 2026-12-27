@@ -78,15 +78,15 @@ public class ObjParser
 
         private List<ObjFile.MeshGroup> _groups = new List<ObjFile.MeshGroup>();
 
-        private string _currentGroupName;
-        private string _currentMaterial;
+        private string? _currentGroupName;
+        private string? _currentMaterial;
         private int _currentSmoothingGroup;
         private List<ObjFile.Face> _currentGroupFaces = new List<ObjFile.Face>();
 
         private int _currentLine;
-        private string _currentLineText;
+        private string _currentLineText = string.Empty;
 
-        private string _materialLibName;
+        private string? _materialLibName;
 
         public void Process(string line)
         {
@@ -350,11 +350,11 @@ public class ObjParser
 /// </summary>
 public class ObjParseException : Exception
 {
-    public ObjParseException(string message) : base(message)
+    public ObjParseException(string? message) : base(message)
     {
     }
 
-    public ObjParseException(string message, Exception innerException) : base(message, innerException)
+    public ObjParseException(string? message, Exception? innerException) : base(message, innerException)
     {
     }
 }
@@ -368,9 +368,9 @@ public class ObjFile
     public Vector3[] Normals { get; }
     public Vector2[] TexCoords { get; }
     public MeshGroup[] MeshGroups { get; }
-    public string MaterialLibName { get; }
+    public string? MaterialLibName { get; }
 
-    public ObjFile(Vector3[] positions, Vector3[] normals, Vector2[] texCoords, MeshGroup[] meshGroups, string materialLibName)
+    public ObjFile(Vector3[] positions, Vector3[] normals, Vector2[] texCoords, MeshGroup[] meshGroups, string? materialLibName)
     {
         Positions = positions;
         Normals = normals;
@@ -473,9 +473,9 @@ public class ObjFile
         public readonly string Name;
 
         /// <summary>
-        /// The name of the associated <see cref="MaterialDefinition"/>.
+        /// The name of the associated <see cref="MaterialDefinition"/>, or null if the group has none.
         /// </summary>
-        public readonly string Material;
+        public readonly string? Material;
 
         /// <summary>
         /// The set of <see cref="Face"/>s comprising this mesh group.
@@ -486,9 +486,9 @@ public class ObjFile
         /// Constructs a new <see cref="MeshGroup"/>.
         /// </summary>
         /// <param name="name">The name.</param>
-        /// <param name="material">The name of the associated <see cref="MaterialDefinition"/>.</param>
+        /// <param name="material">The name of the associated <see cref="MaterialDefinition"/>, or null if the group has none.</param>
         /// <param name="faces">The faces.</param>
-        public MeshGroup(string name, string material, Face[] faces)
+        public MeshGroup(string name, string? material, Face[] faces)
         {
             Name = name;
             Material = material;
@@ -574,17 +574,17 @@ public class ConstructedMeshInfo : MeshData
     public ushort[] Indices { get; }
 
     /// <summary>
-    /// The name of the <see cref="MaterialDefinition"/> associated with this mesh.
+    /// The name of the <see cref="MaterialDefinition"/> associated with this mesh, or null if it has none.
     /// </summary>
-    public string MaterialName { get; }
+    public string? MaterialName { get; }
 
     /// <summary>
     /// Constructs a new <see cref="ConstructedMeshInfo"/>.
     /// </summary>
     /// <param name="vertices">The vertices.</param>
     /// <param name="indices">The indices.</param>
-    /// <param name="materialName">The name of the associated MTL <see cref="MaterialDefinition"/>.</param>
-    public ConstructedMeshInfo(VertexPositionNormalTexture[] vertices, ushort[] indices, string materialName)
+    /// <param name="materialName">The name of the associated MTL <see cref="MaterialDefinition"/>, or null if the mesh has none.</param>
+    public ConstructedMeshInfo(VertexPositionNormalTexture[] vertices, ushort[] indices, string? materialName)
     {
         Vertices = vertices;
         Indices = indices;
