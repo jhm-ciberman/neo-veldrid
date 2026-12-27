@@ -15,7 +15,7 @@ In addition to SemVer defaults, an "Internal" section is used to denote changes 
 
 ### Changed
 
-- [ImageSharp][RenderDoc][StartupUtilities] The public API now has nullable reference type annotations. Projects with nullable enabled may see new compiler warnings.
+- [ImageSharp][ImGui][RenderDoc][SDL2][StartupUtilities][Utilities] The public API now has nullable reference type annotations. Projects with nullable enabled may see new compiler warnings.
 
 ### Fixed
 

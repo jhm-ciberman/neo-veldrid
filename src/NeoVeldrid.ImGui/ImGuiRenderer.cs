@@ -17,20 +17,20 @@ public class ImGuiRenderer : IDisposable
     private readonly Assembly _assembly;
     private ColorSpaceHandling _colorSpaceHandling;
 
-    // Device objects
-    private DeviceBuffer _vertexBuffer;
-    private DeviceBuffer _indexBuffer;
-    private DeviceBuffer _projMatrixBuffer;
-    private Texture _fontTexture;
-    private Shader _vertexShader;
-    private Shader _fragmentShader;
-    private ResourceLayout _layout;
-    private ResourceLayout _textureLayout;
+    // Device objects, assigned by CreateDeviceResources, which the constructor calls.
+    private DeviceBuffer _vertexBuffer = null!;
+    private DeviceBuffer _indexBuffer = null!;
+    private DeviceBuffer _projMatrixBuffer = null!;
+    private Texture _fontTexture = null!;
+    private Shader _vertexShader = null!;
+    private Shader _fragmentShader = null!;
+    private ResourceLayout _layout = null!;
+    private ResourceLayout _textureLayout = null!;
     private GraphicsPipelineDescription _pipelineDescription;
-    private Pipeline _pipeline;
-    private Dictionary<OutputDescription, Pipeline> _pipelinesByOutput;
-    private ResourceSet _mainResourceSet;
-    private ResourceSet _fontTextureResourceSet;
+    private Pipeline _pipeline = null!;
+    private Dictionary<OutputDescription, Pipeline> _pipelinesByOutput = null!;
+    private ResourceSet _mainResourceSet = null!;
+    private ResourceSet _fontTextureResourceSet = null!;
     private IntPtr _fontAtlasID = (IntPtr)1;
 
     private int _windowWidth;
@@ -195,7 +195,7 @@ public class ImGuiRenderer : IDisposable
 
     private Pipeline GetOrCreatePipeline(ResourceFactory factory, OutputDescription outputDescription)
     {
-        if (!_pipelinesByOutput.TryGetValue(outputDescription, out Pipeline pipeline))
+        if (!_pipelinesByOutput.TryGetValue(outputDescription, out Pipeline? pipeline))
         {
             GraphicsPipelineDescription pd = _pipelineDescription;
             pd.Outputs = outputDescription;
@@ -250,7 +250,7 @@ public class ImGuiRenderer : IDisposable
     /// </summary>
     public IntPtr GetOrCreateImGuiBinding(ResourceFactory factory, Texture texture)
     {
-        if (!_autoViewsByTexture.TryGetValue(texture, out TextureView textureView))
+        if (!_autoViewsByTexture.TryGetValue(texture, out TextureView? textureView))
         {
             textureView = factory.CreateTextureView(texture);
             textureView.Name = $"ImGui.NET {texture.Name} View";
@@ -263,7 +263,7 @@ public class ImGuiRenderer : IDisposable
 
     public void RemoveImGuiBinding(Texture texture)
     {
-        if (_autoViewsByTexture.TryGetValue(texture, out TextureView textureView))
+        if (_autoViewsByTexture.TryGetValue(texture, out TextureView? textureView))
         {
             _autoViewsByTexture.Remove(texture);
             _ownedResources.Remove(textureView);
@@ -337,7 +337,7 @@ public class ImGuiRenderer : IDisposable
 
     private string GetEmbeddedResourceText(string resourceName)
     {
-        using (StreamReader sr = new StreamReader(_assembly.GetManifestResourceStream(resourceName)))
+        using (StreamReader sr = new StreamReader(_assembly.GetManifestResourceStream(resourceName)!))
         {
             return sr.ReadToEnd();
         }
@@ -345,7 +345,7 @@ public class ImGuiRenderer : IDisposable
 
     private byte[] GetEmbeddedResourceBytes(string resourceName)
     {
-        using (Stream s = _assembly.GetManifestResourceStream(resourceName))
+        using (Stream s = _assembly.GetManifestResourceStream(resourceName)!)
         {
             byte[] ret = new byte[s.Length];
             s.ReadExactly(ret);

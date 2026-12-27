@@ -154,7 +154,7 @@ public struct BoundingBox : IEquatable<BoundingBox>
         return string.Format("Min:{0}, Max:{1}", Min, Max);
     }
 
-    public override readonly bool Equals(object obj)
+    public override readonly bool Equals(object? obj)
     {
         return obj is BoundingBox && ((BoundingBox)obj).Equals(this);
     }

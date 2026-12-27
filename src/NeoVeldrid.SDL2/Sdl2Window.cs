@@ -34,7 +34,7 @@ public unsafe class Sdl2Window
     private int _closeRequested;
     private volatile bool _shouldClose;
     private bool _ownerExited;
-    private Exception _ownerException;
+    private Exception? _ownerException;
     public bool LimitPollRate { get; set; }
     public float PollIntervalInMs { get; set; }
 
@@ -47,10 +47,10 @@ public unsafe class Sdl2Window
     // Cached Sdl2Window state (for threaded processing)
     private Point _cachedPosition;
     private Point _cachedSize;
-    private string _cachedWindowTitle;
+    private string? _cachedWindowTitle;
     private bool _newWindowTitleReceived;
     private bool _firstMouseEvent = true;
-    private Func<bool> _closeRequestedHandler;
+    private Func<bool>? _closeRequestedHandler;
 
     // Cursor state
     private bool _cursorRelativeMode;
@@ -59,7 +59,7 @@ public unsafe class Sdl2Window
     private const int SDL_DISABLE = 0;
     private const int SDL_ENABLE = 1;
 
-    public Sdl2Window(string title, int x, int y, int width, int height, SDL_WindowFlags flags, bool threadedProcessing)
+    public Sdl2Window(string? title, int x, int y, int width, int height, SDL_WindowFlags flags, bool threadedProcessing)
     {
         _sdl.SetHint("SDL_MOUSE_FOCUS_CLICKTHROUGH", "1");
         _threadedProcessing = threadedProcessing;
@@ -140,7 +140,7 @@ public unsafe class Sdl2Window
     }
 
     // Preserves the original stack trace of an exception raised on the window's own thread.
-    private static void Rethrow(Exception creationException)
+    private static void Rethrow(Exception? creationException)
     {
         if (creationException != null)
         {
@@ -156,9 +156,9 @@ public unsafe class Sdl2Window
 
     public IntPtr Handle => GetUnderlyingWindowHandle();
 
-    public string Title { get => _cachedWindowTitle; set => SetWindowTitle(value); }
+    public string? Title { get => _cachedWindowTitle; set => SetWindowTitle(value); }
 
-    private void SetWindowTitle(string value)
+    private void SetWindowTitle(string? value)
     {
         _cachedWindowTitle = value;
         _newWindowTitleReceived = true;
@@ -303,24 +303,24 @@ public unsafe class Sdl2Window
 
     public IntPtr SdlWindowHandle => (IntPtr)_window;
 
-    public event Action Resized;
-    public event Action Closing;
-    public event Action Closed;
-    public event Action FocusLost;
-    public event Action FocusGained;
-    public event Action Shown;
-    public event Action Hidden;
-    public event Action MouseEntered;
-    public event Action MouseLeft;
-    public event Action Exposed;
-    public event Action<Point> Moved;
-    public event Action<MouseWheelEventArgs> MouseWheel;
-    public event Action<MouseMoveEventArgs> MouseMove;
-    public event Action<MouseEvent> MouseDown;
-    public event Action<MouseEvent> MouseUp;
-    public event Action<KeyEvent> KeyDown;
-    public event Action<KeyEvent> KeyUp;
-    public event Action<DragDropEvent> DragDrop;
+    public event Action? Resized;
+    public event Action? Closing;
+    public event Action? Closed;
+    public event Action? FocusLost;
+    public event Action? FocusGained;
+    public event Action? Shown;
+    public event Action? Hidden;
+    public event Action? MouseEntered;
+    public event Action? MouseLeft;
+    public event Action? Exposed;
+    public event Action<Point>? Moved;
+    public event Action<MouseWheelEventArgs>? MouseWheel;
+    public event Action<MouseMoveEventArgs>? MouseMove;
+    public event Action<MouseEvent>? MouseDown;
+    public event Action<MouseEvent>? MouseUp;
+    public event Action<KeyEvent>? KeyDown;
+    public event Action<KeyEvent>? KeyUp;
+    public event Action<DragDropEvent>? DragDrop;
 
     public Point ClientToScreen(Point p)
     {
@@ -342,7 +342,7 @@ public unsafe class Sdl2Window
 
     public Vector2 MouseDelta => _currentMouseDelta;
 
-    public void SetCloseRequestedHandler(Func<bool> handler)
+    public void SetCloseRequestedHandler(Func<bool>? handler)
     {
         _closeRequestedHandler = handler;
     }
@@ -381,7 +381,7 @@ public unsafe class Sdl2Window
                 }
             }
 
-            Exception ownerException = _ownerException;
+            Exception? ownerException = _ownerException;
             _ownerException = null;
             Rethrow(ownerException);
         }
@@ -403,9 +403,9 @@ public unsafe class Sdl2Window
         return true;
     }
 
-    private void WindowOwnerRoutine(object state)
+    private void WindowOwnerRoutine(object? state)
     {
-        WindowParams wp = (WindowParams)state;
+        WindowParams wp = (WindowParams)state!;
         _ownerThreadId = Environment.CurrentManagedThreadId;
         try
         {
@@ -525,7 +525,7 @@ public unsafe class Sdl2Window
         return _publicSnapshot;
     }
 
-    private void ProcessEvents(SDLEventHandler eventHandler)
+    private void ProcessEvents(SDLEventHandler? eventHandler)
     {
         CheckNewWindowTitle();
 
@@ -545,7 +545,7 @@ public unsafe class Sdl2Window
         _events.Clear();
     }
 
-    public void PumpEvents(SDLEventHandler eventHandler)
+    public void PumpEvents(SDLEventHandler? eventHandler)
     {
         ProcessEvents(eventHandler);
     }
@@ -644,12 +644,13 @@ public unsafe class Sdl2Window
 
     private void HandleDropEvent(DropEvent dropEvent)
     {
-        string file = Marshal.PtrToStringUTF8((nint)dropEvent.File);
+        string? file = Marshal.PtrToStringUTF8((nint)dropEvent.File);
         _sdl.Free(dropEvent.File);
 
         if ((EventType)dropEvent.Type == EventType.Dropfile)
         {
-            DragDrop?.Invoke(new DragDropEvent(file));
+            // SDL only leaves the path null on DropBegin and DropComplete.
+            DragDrop?.Invoke(new DragDropEvent(file!));
         }
     }
 
@@ -1131,14 +1132,14 @@ public unsafe class Sdl2Window
         public int Y { get; set; }
         public int Width { get; set; }
         public int Height { get; set; }
-        public string Title { get; set; }
+        public string? Title { get; set; }
         public SDL_WindowFlags WindowFlags { get; set; }
 
         public IntPtr WindowHandle { get; set; }
 
-        public ManualResetEvent ResetEvent { get; set; }
+        public required ManualResetEvent ResetEvent { get; set; }
 
-        public Exception CreationException { get; set; }
+        public Exception? CreationException { get; set; }
 
         public Silk.NET.SDL.Window* Create()
         {

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
 using System.Runtime.CompilerServices;
@@ -47,7 +48,7 @@ public class Octree<T>
         _currentRoot.GetContainedObjects(ref frustum, results);
     }
 
-    public void GetContainedObjects(BoundingFrustum frustum, List<T> results, Func<T, bool> filter)
+    public void GetContainedObjects(BoundingFrustum frustum, List<T> results, Func<T, bool>? filter)
     {
         if (results == null)
         {
@@ -72,14 +73,14 @@ public class Octree<T>
         _currentRoot.GetAllContainedObjects(results);
     }
 
-    public void GetAllContainedObjects(List<T> results, Func<T, bool> filter)
+    public void GetAllContainedObjects(List<T> results, Func<T, bool>? filter)
     {
         _currentRoot.GetAllContainedObjects(results, filter);
     }
 
     public bool RemoveItem(T item)
     {
-        OctreeItem<T> octreeItem;
+        OctreeItem<T>? octreeItem;
         if (!_currentRoot.TryGetContainedOctreeItem(item, out octreeItem))
         {
             return false;
@@ -93,13 +94,13 @@ public class Octree<T>
 
     public void RemoveItem(OctreeItem<T> octreeItem)
     {
-        octreeItem.Container.RemoveItem(octreeItem);
+        octreeItem.Container!.RemoveItem(octreeItem);
         _currentRoot = _currentRoot.TryTrimChildren();
     }
 
     public void MoveItem(T item, BoundingBox newBounds)
     {
-        OctreeItem<T> octreeItem;
+        OctreeItem<T>? octreeItem;
         if (!_currentRoot.TryGetContainedOctreeItem(item, out octreeItem))
         {
             throw new NeoVeldridException(item + " is not contained in the octree. It cannot be moved.");
@@ -116,7 +117,7 @@ public class Octree<T>
         {
             throw new NeoVeldridException("Invalid bounds: " + newBounds);
         }
-        OctreeNode<T> newRoot = octreeItem.Container.MoveContainedItem(octreeItem, newBounds);
+        OctreeNode<T>? newRoot = octreeItem.Container!.MoveContainedItem(octreeItem, newBounds);
         if (newRoot != null)
         {
             _currentRoot = newRoot;
@@ -153,7 +154,7 @@ public class OctreeNode<T>
     public BoundingBox Bounds { get { return _bounds; } set { _bounds = value; } }
     public int MaxChildren { get; private set; }
     public OctreeNode<T>[] Children { get => _children; private set => _children = value; }
-    public OctreeNode<T> Parent { get; private set; }
+    public OctreeNode<T>? Parent { get; private set; }
 
     private const int NumChildNodes = 8;
 
@@ -203,13 +204,13 @@ public class OctreeNode<T>
     }
 
     /// <summary>
-    /// Move a contained OctreeItem. If the root OctreeNode needs to be resized, the new root node is returned.
+    /// Move a contained OctreeItem. Returns the root node, which may be a new one, if the item had to be added again from the root; otherwise, null.
     /// </summary>
-    public OctreeNode<T> MoveContainedItem(OctreeItem<T> item, BoundingBox newBounds)
+    public OctreeNode<T>? MoveContainedItem(OctreeItem<T> item, BoundingBox newBounds)
     {
-        OctreeNode<T> newRoot = null;
+        OctreeNode<T>? newRoot = null;
 
-        OctreeNode<T> container = item.Container;
+        OctreeNode<T> container = item.Container!;
         if (!container._items.Contains(item))
         {
             throw new NeoVeldridException("Can't move item " + item + ", its container does not contain it.");
@@ -250,7 +251,7 @@ public class OctreeNode<T>
                 newRoot = node.CoreAddRootItem(item);
             }
 
-            container.Parent.ConsiderConsolidation();
+            container.Parent!.ConsiderConsolidation();
         }
 
         return newRoot;
@@ -292,7 +293,7 @@ public class OctreeNode<T>
 
     public void RemoveItem(OctreeItem<T> octreeItem)
     {
-        OctreeNode<T> container = octreeItem.Container;
+        OctreeNode<T> container = octreeItem.Container!;
         if (!container._items.Remove(octreeItem))
         {
             throw new NeoVeldridException("Item isn't contained in its container.");
@@ -347,7 +348,7 @@ public class OctreeNode<T>
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void GetContainedObjects(ref BoundingFrustum frustum, List<T> results, Func<T, bool> filter)
+    public void GetContainedObjects(ref BoundingFrustum frustum, List<T> results, Func<T, bool>? filter)
     {
         Debug.Assert(results != null);
         CoreGetContainedObjects(ref frustum, results, filter);
@@ -357,7 +358,7 @@ public class OctreeNode<T>
     public void GetAllContainedObjects(List<T> results) => GetAllContainedObjects(results, null);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void GetAllContainedObjects(List<T> results, Func<T, bool> filter)
+    public void GetAllContainedObjects(List<T> results, Func<T, bool>? filter)
     {
         Debug.Assert(results != null);
         CoreGetAllContainedObjects(results, filter);
@@ -424,7 +425,7 @@ public class OctreeNode<T>
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void CoreGetContainedObjects(ref BoundingFrustum frustum, List<T> results, Func<T, bool> filter)
+    private void CoreGetContainedObjects(ref BoundingFrustum frustum, List<T> results, Func<T, bool>? filter)
     {
         ContainmentType ct = frustum.Contains(ref _bounds);
         if (ct == ContainmentType.Contains)
@@ -467,7 +468,7 @@ public class OctreeNode<T>
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void CoreGetAllContainedObjects(List<T> results, Func<T, bool> filter)
+    private void CoreGetAllContainedObjects(List<T> results, Func<T, bool>? filter)
     {
         for (int i = 0; i < _items.Count; i++)
         {
@@ -527,7 +528,7 @@ public class OctreeNode<T>
 
         if (_items.Count >= MaxChildren && _children.Length == 0)
         {
-            OctreeNode<T> newNode = SplitChildren(ref item.Bounds, null);
+            OctreeNode<T>? newNode = SplitChildren(ref item.Bounds, null);
             if (newNode != null)
             {
                 bool succeeded = newNode.CoreAddItem(item);
@@ -561,11 +562,11 @@ public class OctreeNode<T>
     }
 
     // Splits the node into 8 children
-    private OctreeNode<T> SplitChildren(ref BoundingBox itemBounds, OctreeNode<T> existingChild)
+    private OctreeNode<T>? SplitChildren(ref BoundingBox itemBounds, OctreeNode<T>? existingChild)
     {
         Debug.Assert(_children.Length == 0, "Children must be empty before SplitChildren is called.");
 
-        OctreeNode<T> childBigEnough = null;
+        OctreeNode<T>? childBigEnough = null;
         _children = _nodeCache.GetChildrenArray();
         Vector3 center = Bounds.GetCenter();
         Vector3 dimensions = Bounds.GetDimensions();
@@ -681,7 +682,7 @@ public class OctreeNode<T>
 
         BoundingBox newRootBounds = new BoundingBox(newCenter - oldRootHalfExtents * 2f, newCenter + oldRootHalfExtents * 2f);
         OctreeNode<T> newRoot = _nodeCache.GetNode(ref newRootBounds);
-        OctreeNode<T> fittingNode = newRoot.SplitChildren(ref octreeItem.Bounds, oldRoot);
+        OctreeNode<T>? fittingNode = newRoot.SplitChildren(ref octreeItem.Bounds, oldRoot);
         if (fittingNode != null)
         {
             bool succeeded = fittingNode.CoreAddItem(octreeItem);
@@ -699,7 +700,7 @@ public class OctreeNode<T>
     {
     }
 
-    private OctreeNode(ref BoundingBox bounds, int maxChildren, OctreeNodeCache nodeCache, OctreeNode<T> parent)
+    private OctreeNode(ref BoundingBox bounds, int maxChildren, OctreeNodeCache nodeCache, OctreeNode<T>? parent)
     {
         Bounds = bounds;
         MaxChildren = maxChildren;
@@ -727,12 +728,12 @@ public class OctreeNode<T>
     /// <param name="item">The item to find.</param>
     /// <param name="octreeItem">The contained OctreeItem.</param>
     /// <returns>true if the item was contained in the Octree; false otherwise.</returns>
-    internal bool TryGetContainedOctreeItem(T item, out OctreeItem<T> octreeItem)
+    internal bool TryGetContainedOctreeItem(T item, [NotNullWhen(true)] out OctreeItem<T>? octreeItem)
     {
         for (int i = 0; i < _items.Count; i++)
         {
             OctreeItem<T> containedItem = _items[i];
-            if (containedItem.Item.Equals(item))
+            if (containedItem.Item!.Equals(item))
             {
                 octreeItem = containedItem;
                 return true;
@@ -761,7 +762,7 @@ public class OctreeNode<T>
     {
         if (_items.Count == 0)
         {
-            OctreeNode<T> loneChild = null;
+            OctreeNode<T>? loneChild = null;
             for (int i = 0; i < _children.Length; i++)
             {
                 OctreeNode<T> child = _children[i];
@@ -849,7 +850,7 @@ public class OctreeNode<T>
                 for (int i = 0; i < child._items.Count; i++)
                 {
                     OctreeItem<T> item = child._items[i];
-                    item.Item = default(T);
+                    item.Item = default(T)!;
                     item.Container = null;
                 }
                 child.Parent = null;
@@ -863,7 +864,7 @@ public class OctreeNode<T>
         {
             if (_cachedItems.Count < MaxCachedItemCount)
             {
-                octreeItem.Item = default(T);
+                octreeItem.Item = default(T)!;
                 octreeItem.Container = null;
                 _cachedItems.Push(octreeItem);
             }
@@ -889,7 +890,7 @@ public class OctreeNode<T>
             {
                 for (int i = 0; i < children.Length; i++)
                 {
-                    children[i] = null;
+                    children[i] = null!;
                 }
 
                 _cachedChildren.Push(children);
@@ -947,8 +948,8 @@ public class OctreeNode<T>
 
 public class OctreeItem<T>
 {
-    /// <summary>The node this item directly resides in. /// </summary>
-    public OctreeNode<T> Container;
+    /// <summary>The node this item directly resides in. Null before the item is added to an octree, and may be null after it is removed.</summary>
+    public OctreeNode<T>? Container;
     public BoundingBox Bounds;
     public T Item;
 

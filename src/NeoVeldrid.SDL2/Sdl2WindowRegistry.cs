@@ -74,7 +74,7 @@ internal static class Sdl2WindowRegistry
         {
             lock (Lock)
             {
-                if (_eventsByWindowID.TryGetValue(windowID, out Sdl2Window window))
+                if (_eventsByWindowID.TryGetValue(windowID, out Sdl2Window? window))
                 {
                     window.AddEvent(ev);
                 }

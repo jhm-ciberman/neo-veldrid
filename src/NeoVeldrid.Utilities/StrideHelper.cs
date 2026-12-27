@@ -49,7 +49,7 @@ public unsafe struct StrideHelper<T>
                 }
             }
         }
-        readonly object IEnumerator.Current => Current;
+        readonly object? IEnumerator.Current => Current;
 
         public readonly void Dispose()
         {

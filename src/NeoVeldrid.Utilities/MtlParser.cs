@@ -73,10 +73,10 @@ public class MtlParser
         private static readonly char[] s_whitespaceChars = new char[] { ' ' };
 
         private readonly List<MaterialDefinition> _definitions = new List<MaterialDefinition>();
-        private MaterialDefinition _currentDefinition;
+        private MaterialDefinition? _currentDefinition;
 
         private int _currentLine;
-        private string _currentLineText;
+        private string _currentLineText = string.Empty;
 
         public void Process(string line)
         {
@@ -97,72 +97,72 @@ public class MtlParser
                     break;
                 case "ka":
                     ExpectExactly(pieces, 3, "Ka");
-                    _currentDefinition.AmbientReflectivity = ParseVector3(pieces[1], pieces[2], pieces[3], "Ka");
+                    _currentDefinition!.AmbientReflectivity = ParseVector3(pieces[1], pieces[2], pieces[3], "Ka");
                     break;
                 case "kd":
                     ExpectExactly(pieces, 3, "Kd");
-                    _currentDefinition.DiffuseReflectivity = ParseVector3(pieces[1], pieces[2], pieces[3], "Kd");
+                    _currentDefinition!.DiffuseReflectivity = ParseVector3(pieces[1], pieces[2], pieces[3], "Kd");
                     break;
                 case "ks":
                     ExpectExactly(pieces, 3, "Ks");
-                    _currentDefinition.SpecularReflectivity = ParseVector3(pieces[1], pieces[2], pieces[3], "Ks");
+                    _currentDefinition!.SpecularReflectivity = ParseVector3(pieces[1], pieces[2], pieces[3], "Ks");
                     break;
                 case "ke": // Non-standard?
                     ExpectExactly(pieces, 3, "Ke");
-                    _currentDefinition.EmissiveCoefficient = ParseVector3(pieces[1], pieces[2], pieces[3], "Ks");
+                    _currentDefinition!.EmissiveCoefficient = ParseVector3(pieces[1], pieces[2], pieces[3], "Ks");
                     break;
                 case "tf":
                     ExpectExactly(pieces, 3, "Tf");
-                    _currentDefinition.TransmissionFilter = ParseVector3(pieces[1], pieces[2], pieces[3], "Tf");
+                    _currentDefinition!.TransmissionFilter = ParseVector3(pieces[1], pieces[2], pieces[3], "Tf");
                     break;
                 case "illum":
                     ExpectExactly(pieces, 1, "illum");
-                    _currentDefinition.IlluminationModel = ParseInt(pieces[1], "illum");
+                    _currentDefinition!.IlluminationModel = ParseInt(pieces[1], "illum");
                     break;
                 case "d": // "Dissolve", or opacity
                     ExpectExactly(pieces, 1, "d");
-                    _currentDefinition.Opacity = ParseFloat(pieces[1], "d");
+                    _currentDefinition!.Opacity = ParseFloat(pieces[1], "d");
                     break;
                 case "tr": // Transparency
                     ExpectExactly(pieces, 1, "Tr");
-                    _currentDefinition.Opacity = 1 - ParseFloat(pieces[1], "Tr");
+                    _currentDefinition!.Opacity = 1 - ParseFloat(pieces[1], "Tr");
                     break;
                 case "ns":
                     ExpectExactly(pieces, 1, "Ns");
-                    _currentDefinition.SpecularExponent = ParseFloat(pieces[1], "Ns");
+                    _currentDefinition!.SpecularExponent = ParseFloat(pieces[1], "Ns");
                     break;
                 case "sharpness":
                     ExpectExactly(pieces, 1, "sharpness");
-                    _currentDefinition.Sharpness = ParseFloat(pieces[1], "sharpness");
+                    _currentDefinition!.Sharpness = ParseFloat(pieces[1], "sharpness");
                     break;
                 case "ni": // "Index of refraction"
                     ExpectExactly(pieces, 1, "Ni");
-                    _currentDefinition.OpticalDensity = ParseFloat(pieces[1], "Ni");
+                    _currentDefinition!.OpticalDensity = ParseFloat(pieces[1], "Ni");
                     break;
                 case "map_ka":
                     ExpectExactly(pieces, 1, "map_ka");
-                    _currentDefinition.AmbientTexture = pieces[1];
+                    _currentDefinition!.AmbientTexture = pieces[1];
                     break;
                 case "map_kd":
                     ExpectExactly(pieces, 1, "map_kd");
-                    _currentDefinition.DiffuseTexture = pieces[1];
+                    _currentDefinition!.DiffuseTexture = pieces[1];
                     break;
                 case "map_ks":
                     ExpectExactly (pieces, 1, "map_ks");
-                    _currentDefinition.SpecularColorTexture = pieces [1];
+                    _currentDefinition!.SpecularColorTexture = pieces [1];
                     break;
                 case "map_bump":
                 case "bump":
                     ExpectExactly(pieces, 1, "map_bump");
-                    _currentDefinition.BumpMap = pieces[1];
+                    _currentDefinition!.BumpMap = pieces[1];
                     break;
                 case "map_d":
                     ExpectExactly(pieces, 1, "map_d");
-                    _currentDefinition.AlphaMap = pieces[1];
+                    _currentDefinition!.AlphaMap = pieces[1];
                     break;
                 case "map_ns":
                     ExpectExactly(pieces, 1, "map_ns");
-                    _currentDefinition.SpecularHighlightTexture = pieces[1];
+                    _currentDefinition!.SpecularHighlightTexture = pieces[1];
                     break;
 
 
@@ -289,11 +289,11 @@ public class MtlParser
 
 public class MtlParseException : Exception
 {
-    public MtlParseException(string message) : base(message)
+    public MtlParseException(string? message) : base(message)
     {
     }
 
-    public MtlParseException(string message, Exception innerException) : base(message, innerException)
+    public MtlParseException(string? message, Exception? innerException) : base(message, innerException)
     {
     }
 }
@@ -342,12 +342,12 @@ public class MaterialDefinition
     public float Sharpness { get; internal set; }
     public float OpticalDensity { get; internal set; }
 
-    public string AmbientTexture { get; internal set; }
-    public string DiffuseTexture { get; internal set; }
-    public string SpecularColorTexture { get; internal set; }
-    public string SpecularHighlightTexture { get; internal set; }
-    public string AlphaMap { get; internal set; }
-    public string BumpMap { get; internal set; }
-    public string DisplacementMap { get; internal set; }
-    public string StencilDecalTexture { get; internal set; }
+    public string? AmbientTexture { get; internal set; }
+    public string? DiffuseTexture { get; internal set; }
+    public string? SpecularColorTexture { get; internal set; }
+    public string? SpecularHighlightTexture { get; internal set; }
+    public string? AlphaMap { get; internal set; }
+    public string? BumpMap { get; internal set; }
+    public string? DisplacementMap { get; internal set; }
+    public string? StencilDecalTexture { get; internal set; }
 }
