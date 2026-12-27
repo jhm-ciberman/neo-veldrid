@@ -388,6 +388,7 @@ public abstract class CommandList : DeviceResource, IDisposable
 
     /// <summary>
     /// Sets the push constants used by the active graphics <see cref="Pipeline"/>.
+    /// The compute push constants are not affected.
     /// This function must be used with a blittable value type <typeparamref name="T"/>.
     /// The value must cover the whole push constant block declared in the shaders. Its size must be a multiple of 4 bytes,
     /// and at most 128 bytes.
@@ -406,6 +407,7 @@ public abstract class CommandList : DeviceResource, IDisposable
 
     /// <summary>
     /// Sets the push constants used by the active graphics <see cref="Pipeline"/>.
+    /// The compute push constants are not affected.
     /// This function must be used with a blittable value type <typeparamref name="T"/>.
     /// The data must cover the whole push constant block declared in the shaders. Its size must be a multiple of 4 bytes,
     /// and at most 128 bytes.
@@ -424,6 +426,7 @@ public abstract class CommandList : DeviceResource, IDisposable
 
     /// <summary>
     /// Sets the push constants used by the active graphics <see cref="Pipeline"/>.
+    /// The compute push constants are not affected.
     /// The data must cover the whole push constant block declared in the shaders. Its size must be a multiple of 4 bytes,
     /// and at most 128 bytes.
     /// When a new graphics Pipeline is set, or <see cref="Begin"/> is called, the push constants become invalidated and must
@@ -439,16 +442,82 @@ public abstract class CommandList : DeviceResource, IDisposable
             throw new NeoVeldridException($"A graphics Pipeline must be active before {nameof(SetGraphicsPushConstants)} can be called.");
         }
 #endif
+        ValidatePushConstantsSize(sizeInBytes);
+        SetGraphicsPushConstantsCore(source, sizeInBytes);
+    }
+
+    private protected abstract void SetGraphicsPushConstantsCore(IntPtr source, uint sizeInBytes);
+
+    /// <summary>
+    /// Sets the push constants used by the active compute <see cref="Pipeline"/>.
+    /// The graphics push constants are not affected.
+    /// This function must be used with a blittable value type <typeparamref name="T"/>.
+    /// The value must cover the whole push constant block declared in the shader. Its size must be a multiple of 4 bytes,
+    /// and at most 128 bytes.
+    /// When a new compute Pipeline is set, or <see cref="Begin"/> is called, the push constants become invalidated and must
+    /// be set again.
+    /// </summary>
+    /// <typeparam name="T">The type of the data to set.</typeparam>
+    /// <param name="source">The value to set.</param>
+    public unsafe void SetComputePushConstants<T>(in T source) where T : unmanaged
+    {
+        fixed (T* ptr = &source)
+        {
+            SetComputePushConstants((IntPtr)ptr, (uint)sizeof(T));
+        }
+    }
+
+    /// <summary>
+    /// Sets the push constants used by the active compute <see cref="Pipeline"/>.
+    /// The graphics push constants are not affected.
+    /// This function must be used with a blittable value type <typeparamref name="T"/>.
+    /// The data must cover the whole push constant block declared in the shader. Its size must be a multiple of 4 bytes,
+    /// and at most 128 bytes.
+    /// When a new compute Pipeline is set, or <see cref="Begin"/> is called, the push constants become invalidated and must
+    /// be set again.
+    /// </summary>
+    /// <typeparam name="T">The type of the data to set.</typeparam>
+    /// <param name="source">A readonly span containing the data to set.</param>
+    public unsafe void SetComputePushConstants<T>(ReadOnlySpan<T> source) where T : unmanaged
+    {
+        fixed (T* ptr = source)
+        {
+            SetComputePushConstants((IntPtr)ptr, (uint)(sizeof(T) * source.Length));
+        }
+    }
+
+    /// <summary>
+    /// Sets the push constants used by the active compute <see cref="Pipeline"/>.
+    /// The graphics push constants are not affected.
+    /// The data must cover the whole push constant block declared in the shader. Its size must be a multiple of 4 bytes,
+    /// and at most 128 bytes.
+    /// When a new compute Pipeline is set, or <see cref="Begin"/> is called, the push constants become invalidated and must
+    /// be set again.
+    /// </summary>
+    /// <param name="source">A pointer to the start of the data to set.</param>
+    /// <param name="sizeInBytes">The total size of the data, in bytes.</param>
+    public void SetComputePushConstants(IntPtr source, uint sizeInBytes)
+    {
+#if VALIDATE_USAGE
+        if (_computePipeline == null)
+        {
+            throw new NeoVeldridException($"A compute Pipeline must be active before {nameof(SetComputePushConstants)} can be called.");
+        }
+#endif
+        ValidatePushConstantsSize(sizeInBytes);
+        SetComputePushConstantsCore(source, sizeInBytes);
+    }
+
+    private protected abstract void SetComputePushConstantsCore(IntPtr source, uint sizeInBytes);
+
+    private static void ValidatePushConstantsSize(uint sizeInBytes)
+    {
         if (sizeInBytes == 0 || sizeInBytes > MaxPushConstantsSize || sizeInBytes % 4 != 0)
         {
             throw new NeoVeldridException(
                 $"The size of the push constants must be a multiple of 4 between 4 and {MaxPushConstantsSize} bytes, but it is {sizeInBytes}.");
         }
-
-        SetGraphicsPushConstantsCore(source, sizeInBytes);
     }
-
-    private protected abstract void SetGraphicsPushConstantsCore(IntPtr source, uint sizeInBytes);
 
     /// <summary>
     /// Sets the active <see cref="Framebuffer"/> which will be rendered to.

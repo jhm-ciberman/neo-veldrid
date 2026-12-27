@@ -91,8 +91,8 @@ internal unsafe class OpenGLNoAllocCommandEntryList : OpenGLCommandEntryList, ID
     private const byte InsertDebugMarkerEntryID = 26;
     private static readonly uint InsertDebugMarkerEntrySize = Util.USizeOf<NoAllocInsertDebugMarkerEntry>();
 
-    private const byte SetGraphicsPushConstantsEntryID = 27;
-    private static readonly uint SetGraphicsPushConstantsEntrySize = Util.USizeOf<NoAllocSetGraphicsPushConstantsEntry>();
+    private const byte SetPushConstantsEntryID = 27;
+    private static readonly uint SetPushConstantsEntrySize = Util.USizeOf<NoAllocSetPushConstantsEntry>();
 
     public OpenGLCommandList Parent { get; }
 
@@ -337,10 +337,17 @@ internal unsafe class OpenGLNoAllocCommandEntryList : OpenGLCommandEntryList, ID
                         (IntPtr)dataPtr, ube.StagingBlockSize);
                     currentOffset += UpdateBufferEntrySize;
                     break;
-                case SetGraphicsPushConstantsEntryID:
-                    NoAllocSetGraphicsPushConstantsEntry sgpce = Unsafe.ReadUnaligned<NoAllocSetGraphicsPushConstantsEntry>(entryBasePtr);
-                    executor.SetGraphicsPushConstants((IntPtr)sgpce.Data, sgpce.SizeInBytes);
-                    currentOffset += SetGraphicsPushConstantsEntrySize;
+                case SetPushConstantsEntryID:
+                    NoAllocSetPushConstantsEntry spce = Unsafe.ReadUnaligned<NoAllocSetPushConstantsEntry>(entryBasePtr);
+                    if (spce.IsGraphics)
+                    {
+                        executor.SetGraphicsPushConstants((IntPtr)spce.Data, spce.SizeInBytes);
+                    }
+                    else
+                    {
+                        executor.SetComputePushConstants((IntPtr)spce.Data, spce.SizeInBytes);
+                    }
+                    currentOffset += SetPushConstantsEntrySize;
                     break;
                 case CopyBufferEntryID:
                     NoAllocCopyBufferEntry cbe = Unsafe.ReadUnaligned<NoAllocCopyBufferEntry>(entryBasePtr);
@@ -542,8 +549,18 @@ internal unsafe class OpenGLNoAllocCommandEntryList : OpenGLCommandEntryList, ID
 
     public void SetGraphicsPushConstants(IntPtr source, uint sizeInBytes)
     {
-        NoAllocSetGraphicsPushConstantsEntry entry = new NoAllocSetGraphicsPushConstantsEntry(source, sizeInBytes);
-        AddEntry(SetGraphicsPushConstantsEntryID, ref entry);
+        SetPushConstants(source, sizeInBytes, isGraphics: true);
+    }
+
+    public void SetComputePushConstants(IntPtr source, uint sizeInBytes)
+    {
+        SetPushConstants(source, sizeInBytes, isGraphics: false);
+    }
+
+    private void SetPushConstants(IntPtr source, uint sizeInBytes, bool isGraphics)
+    {
+        NoAllocSetPushConstantsEntry entry = new NoAllocSetPushConstantsEntry(isGraphics, source, sizeInBytes);
+        AddEntry(SetPushConstantsEntryID, ref entry);
     }
 
     public void CopyBuffer(DeviceBuffer source, uint sourceOffset, DeviceBuffer destination, uint destinationOffset, uint sizeInBytes)

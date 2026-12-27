@@ -3,13 +3,15 @@ using System.Runtime.CompilerServices;
 
 namespace NeoVeldrid.OpenGL.NoAllocEntryList;
 
-internal unsafe struct NoAllocSetGraphicsPushConstantsEntry
+internal unsafe struct NoAllocSetPushConstantsEntry
 {
+    public readonly bool IsGraphics;
     public readonly uint SizeInBytes;
     public fixed byte Data[(int)CommandList.MaxPushConstantsSize];
 
-    public NoAllocSetGraphicsPushConstantsEntry(IntPtr source, uint sizeInBytes)
+    public NoAllocSetPushConstantsEntry(bool isGraphics, IntPtr source, uint sizeInBytes)
     {
+        IsGraphics = isGraphics;
         SizeInBytes = sizeInBytes;
         fixed (byte* data = Data)
         {

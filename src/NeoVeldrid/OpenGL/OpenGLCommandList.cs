@@ -140,6 +140,11 @@ internal class OpenGLCommandList : CommandList
         _currentCommands.SetGraphicsPushConstants(source, sizeInBytes);
     }
 
+    private protected override void SetComputePushConstantsCore(IntPtr source, uint sizeInBytes)
+    {
+        _currentCommands.SetComputePushConstants(source, sizeInBytes);
+    }
+
     public override void SetScissorRect(uint index, uint x, uint y, uint width, uint height)
     {
         _currentCommands.SetScissorRect(index, x, y, width, height);

@@ -16,4 +16,4 @@ Unlike shaders in a graphics [Pipeline](xref:NeoVeldrid.Pipeline), a compute sha
 
 ## CommandList state
 
-The state tracked in a [CommandList](xref:NeoVeldrid.CommandList) is separate for graphics and compute Pipelines. Setting a compute [Pipeline](xref:NeoVeldrid.Pipeline) does not alter the currently-bound graphics Pipeline, and vice-versa. Setting compute [ResourceSets](xref:NeoVeldrid.ResourceSet) does not alter any of the currently-bound graphics ResourceSets, and vice-versa.
+The state tracked in a [CommandList](xref:NeoVeldrid.CommandList) is separate for graphics and compute Pipelines. Setting a compute [Pipeline](xref:NeoVeldrid.Pipeline) does not alter the currently-bound graphics Pipeline, and vice-versa. Setting compute [ResourceSets](xref:NeoVeldrid.ResourceSet) does not alter any of the currently-bound graphics ResourceSets, and vice-versa. The same applies to [push constants](xref:push-constants).
