@@ -46,12 +46,12 @@ commandList.SetPipeline(pipeline);
 foreach (SceneObject obj in objects)
 {
     ObjectInfo info = new ObjectInfo { World = obj.World, Color = obj.Color };
-    commandList.SetGraphicsPushConstants(ref info);
+    commandList.SetGraphicsPushConstants(info);
     commandList.DrawIndexed(obj.IndexCount, 1, obj.IndexStart, 0, 0);
 }
 ```
 
-You can also pass the struct by value, or pass an array or a span.
+You can also pass an array or a span.
 
 Push constants are not part of a [ResourceLayout](xref:NeoVeldrid.ResourceLayout), so the Pipeline description doesn't change.
 

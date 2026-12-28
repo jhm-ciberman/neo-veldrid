@@ -84,7 +84,7 @@ public class PushConstantsApplication : SampleApplication
             for (int x = 0; x < GridSize; x++)
             {
                 CubeInfo cube = GetCube(x, z);
-                _cl.SetGraphicsPushConstants(ref cube);
+                _cl.SetGraphicsPushConstants(cube);
                 _cl.DrawIndexed(36, 1, 0, 0, 0);
             }
         }

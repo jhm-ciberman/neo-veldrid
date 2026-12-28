@@ -91,12 +91,12 @@ void main()
             cl.ClearColorTarget(0, RgbaFloat.Clear);
             cl.SetPipeline(pipeline);
             cl.SetViewport(0, new Viewport(0, 0, 1, 1, 0, 1));
-            cl.SetGraphicsPushConstants(ref first);
+            cl.SetGraphicsPushConstants(first);
             cl.Draw(3);
             cl.SetViewport(0, new Viewport(1, 0, 1, 1, 0, 1));
-            cl.SetGraphicsPushConstants(ref second);
+            cl.SetGraphicsPushConstants(second);
             cl.Draw(3);
-            cl.SetGraphicsPushConstants(ref third);
+            cl.SetGraphicsPushConstants(third);
             cl.Draw(3);
             cl.End();
             GD.SubmitCommands(cl);
@@ -127,7 +127,7 @@ void main() { gl_Position = vec4(vec2((gl_VertexIndex << 1) & 2, gl_VertexIndex 
         Action<float[]>[] overloads =
         {
             data => cl.SetGraphicsPushConstants(MemoryMarshal.Read<TwoVectors>(MemoryMarshal.AsBytes<float>(data))),
-            data => cl.SetGraphicsPushConstants(ref MemoryMarshal.AsRef<TwoVectors>(MemoryMarshal.AsBytes<float>(data.AsSpan()))),
+            data => cl.SetGraphicsPushConstants(in MemoryMarshal.AsRef<TwoVectors>(MemoryMarshal.AsBytes<float>(data.AsSpan()))),
             data => cl.SetGraphicsPushConstants(data),
             data => cl.SetGraphicsPushConstants(data.AsSpan()),
             data => cl.SetGraphicsPushConstants((ReadOnlySpan<float>)data),
@@ -176,12 +176,12 @@ void main() { gl_Position = vec4(vec2((gl_VertexIndex << 1) & 2, gl_VertexIndex 
         cl.SetFramebuffer(framebuffer);
         cl.SetPipeline(tintedPipeline);
         cl.SetViewport(0, new Viewport(1, 0, 1, 1, 0, 1));
-        cl.SetGraphicsPushConstants(ref tinted);
+        cl.SetGraphicsPushConstants(tinted);
         cl.SetGraphicsResourceSet(0, tintSet);
         cl.Draw(3);
         cl.SetPipeline(plainPipeline);
         cl.SetViewport(0, new Viewport(0, 0, 1, 1, 0, 1));
-        cl.SetGraphicsPushConstants(ref plain);
+        cl.SetGraphicsPushConstants(plain);
         cl.Draw(3);
         cl.End();
         GD.SubmitCommands(cl);
@@ -225,7 +225,7 @@ void main()
         cl.Begin();
         cl.SetFramebuffer(framebuffer);
         cl.SetPipeline(pipeline);
-        cl.SetGraphicsPushConstants(ref pushConstants);
+        cl.SetGraphicsPushConstants(pushConstants);
         cl.SetPipeline(computePipeline);
         cl.SetComputeResourceSet(0, computeSet);
         cl.Dispatch(1, 1, 1);
@@ -335,7 +335,7 @@ void main()
         cl.Begin();
         cl.SetFramebuffer(framebuffer);
         cl.SetPipeline(pipeline);
-        cl.SetGraphicsPushConstants(ref pushConstants);
+        cl.SetGraphicsPushConstants(pushConstants);
         cl.SetGraphicsResourceSet(0, set);
         cl.Draw(3);
         cl.End();
@@ -386,7 +386,7 @@ void main()
         cl.SetFramebuffer(framebuffer);
         cl.SetPipeline(pipeline);
         cl.SetGraphicsResourceSet(0, set);
-        cl.SetGraphicsPushConstants(ref pushConstants);
+        cl.SetGraphicsPushConstants(pushConstants);
         cl.Draw(3);
         cl.End();
         GD.SubmitCommands(cl);
@@ -441,7 +441,7 @@ void main() { OutColor = Color; }
         cl.Begin();
         cl.SetFramebuffer(framebuffer);
         cl.SetPipeline(pipeline);
-        cl.SetGraphicsPushConstants(ref color);
+        cl.SetGraphicsPushConstants(color);
         cl.Draw(3);
         cl.End();
         GD.SubmitCommands(cl);
@@ -475,7 +475,7 @@ void main() { OutColor = Color; }
         Vector4 color = Vector4.One;
         CommandList cl = RF.CreateCommandList();
         cl.Begin();
-        Assert.Throws<NeoVeldridException>(() => cl.SetGraphicsPushConstants(ref color));
+        Assert.Throws<NeoVeldridException>(() => cl.SetGraphicsPushConstants(color));
         cl.End();
     }
 
