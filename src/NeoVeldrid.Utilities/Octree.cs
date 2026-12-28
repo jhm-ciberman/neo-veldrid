@@ -223,11 +223,11 @@ public class OctreeNode<T>
             newRoot = null;
 
             // It may have moved into the bounds of a child node.
-            for (int i = 0; i < _children.Length; i++)
+            for (int i = 0; i < container._children.Length; i++)
             {
-                if (_children[i].CoreAddItem(item))
+                if (container._children[i].CoreAddItem(item))
                 {
-                    _items.Remove(item);
+                    container._items.Remove(item);
                     break;
                 }
             }

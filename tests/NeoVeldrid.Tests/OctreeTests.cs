@@ -67,6 +67,21 @@ public class OctreeTests
     }
 
     [Fact]
+    public void MoveContainedItem_CalledOnAncestorOfContainer_DoesNotDuplicateItem()
+    {
+        Octree<string> octree = CreateOctree();
+        BoundingBox childItemBounds = ItemBounds(RootCenter + new Vector3(1f));
+        octree.AddItem(childItemBounds, "existing1");
+        octree.AddItem(childItemBounds, "existing2");
+        OctreeItem<string> moved = octree.AddItem(childItemBounds, "moved");
+        Assert.NotSame(octree.CurrentRoot, moved.Container);
+
+        octree.CurrentRoot.MoveContainedItem(moved, childItemBounds);
+
+        Assert.Equal(["existing1", "existing2", "moved"], GetItems(octree));
+    }
+
+    [Fact]
     public void Clear_ThenAddItems_ContainsOnlyNewItems()
     {
         Octree<string> octree = CreateOctree();
