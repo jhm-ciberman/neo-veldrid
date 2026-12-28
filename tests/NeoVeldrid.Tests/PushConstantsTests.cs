@@ -14,6 +14,13 @@ internal struct TestPushConstants
     public Vector4 Color;
 }
 
+[StructLayout(LayoutKind.Sequential)]
+internal struct TwoVectors
+{
+    public Vector4 First;
+    public Vector4 Second;
+}
+
 public abstract class PushConstantsTests<T> : GraphicsDeviceTestBase<T> where T : GraphicsDeviceCreator
 {
     private const string VertexCode = @"
@@ -96,6 +103,53 @@ void main()
             GD.WaitForIdle();
 
             AssertPixels(target, new RgbaFloat(first.Color), new RgbaFloat(second.Color));
+        }
+    }
+
+    [Fact]
+    public unsafe void AllOverloads_SetTheSameData()
+    {
+        string fragmentCode = @"
+#version 450
+layout(push_constant, std140) uniform DrawInfo { vec4 Values[2]; } Draw;
+layout(location = 0) out vec4 OutColor;
+void main() { OutColor = Draw.Values[0] + Draw.Values[1]; }
+";
+        string vertexCode = @"
+#version 450
+void main() { gl_Position = vec4(vec2((gl_VertexIndex << 1) & 2, gl_VertexIndex & 2) * 2 - 1, 0, 1); }
+";
+        Texture target = CreateTarget();
+        Framebuffer framebuffer = RF.CreateFramebuffer(new FramebufferDescription(null, target));
+        Pipeline pipeline = CreatePipeline(framebuffer, CreateShaders(vertexCode, fragmentCode));
+        CommandList cl = RF.CreateCommandList();
+
+        Action<float[]>[] overloads =
+        {
+            data => cl.SetGraphicsPushConstants(MemoryMarshal.Read<TwoVectors>(MemoryMarshal.AsBytes<float>(data))),
+            data => cl.SetGraphicsPushConstants(ref MemoryMarshal.AsRef<TwoVectors>(MemoryMarshal.AsBytes<float>(data.AsSpan()))),
+            data => cl.SetGraphicsPushConstants(data),
+            data => cl.SetGraphicsPushConstants(data.AsSpan()),
+            data => cl.SetGraphicsPushConstants((ReadOnlySpan<float>)data),
+            data => { fixed (float* ptr = data) { cl.SetGraphicsPushConstants((IntPtr)ptr, 32); } }
+        };
+
+        for (int i = 0; i < overloads.Length; i++)
+        {
+            // Different values for each overload, so none of them can pass with the data of another one.
+            float[] data = { i, 1, 2, 3, 4, 5, 6, 7 };
+            cl.Begin();
+            cl.SetFramebuffer(framebuffer);
+            cl.ClearColorTarget(0, RgbaFloat.Clear);
+            cl.SetPipeline(pipeline);
+            overloads[i](data);
+            cl.Draw(3);
+            cl.End();
+            GD.SubmitCommands(cl);
+            GD.WaitForIdle();
+
+            RgbaFloat expected = new RgbaFloat(i + 4, 6, 8, 10);
+            AssertPixels(target, expected, expected);
         }
     }
 

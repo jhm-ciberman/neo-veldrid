@@ -51,6 +51,8 @@ foreach (SceneObject obj in objects)
 }
 ```
 
+You can also pass the struct by value, or pass an array or a span.
+
 Push constants are not part of a [ResourceLayout](xref:NeoVeldrid.ResourceLayout), so the Pipeline description doesn't change.
 
 ## Rules
@@ -64,7 +66,19 @@ Push constants are not part of a [ResourceLayout](xref:NeoVeldrid.ResourceLayout
 
 ## Memory Layout
 
-With `std140`, the fields of the block have the same memory layout as in a uniform buffer, and your C# struct needs to match it. For example, each element of an array takes at least 16 bytes, even if it is a `float`.
+With `std140`, the fields of the block have the same memory layout as in a uniform buffer, and your C# struct needs to match it. For example, each element of an array takes at least 16 bytes, even if it is a `float`. To send an array of 8 floats without padding, declare it as `vec4`:
+
+```GLSL
+layout(push_constant, std140) uniform BlurInfo
+{
+    vec4 Weights[2]; // 8 floats
+} Blur;
+```
+
+```C#
+float[] weights = new float[8];
+commandList.SetGraphicsPushConstants(weights);
+```
 
 If you leave `std140` out, GLSL uses the `std430` layout. Simple blocks still work, but some types, like `float` arrays, `mat2` and nested structs, are packed in a way that some backends don't support, and the shader can fail to compile there. On Direct3D 11, a nested struct that needs padding between its fields, like a `float` followed by a `vec2`, fails even with `std140`. This also happens in uniform buffers.
 

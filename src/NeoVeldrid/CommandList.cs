@@ -394,13 +394,46 @@ public abstract class CommandList : DeviceResource, IDisposable
     /// When a new graphics Pipeline is set, or <see cref="Begin"/> is called, the push constants become invalidated and must
     /// be set again.
     /// </summary>
-    /// <typeparam name="T">The type of the push constants.</typeparam>
-    /// <param name="value">A reference to the value to set.</param>
-    public unsafe void SetGraphicsPushConstants<T>(ref T value) where T : unmanaged
+    /// <typeparam name="T">The type of the data to set.</typeparam>
+    /// <param name="source">The value to set.</param>
+    public unsafe void SetGraphicsPushConstants<T>(T source) where T : unmanaged
     {
-        fixed (T* ptr = &value)
+        SetGraphicsPushConstants((IntPtr)(&source), (uint)sizeof(T));
+    }
+
+    /// <summary>
+    /// Sets the push constants used by the active graphics <see cref="Pipeline"/>.
+    /// This function must be used with a blittable value type <typeparamref name="T"/>.
+    /// The value must cover the whole push constant block declared in the shaders. Its size must be a multiple of 4 bytes,
+    /// and at most 128 bytes.
+    /// When a new graphics Pipeline is set, or <see cref="Begin"/> is called, the push constants become invalidated and must
+    /// be set again.
+    /// </summary>
+    /// <typeparam name="T">The type of the data to set.</typeparam>
+    /// <param name="source">A reference to the value to set.</param>
+    public unsafe void SetGraphicsPushConstants<T>(ref T source) where T : unmanaged
+    {
+        fixed (T* ptr = &source)
         {
             SetGraphicsPushConstants((IntPtr)ptr, (uint)sizeof(T));
+        }
+    }
+
+    /// <summary>
+    /// Sets the push constants used by the active graphics <see cref="Pipeline"/>.
+    /// This function must be used with a blittable value type <typeparamref name="T"/>.
+    /// The data must cover the whole push constant block declared in the shaders. Its size must be a multiple of 4 bytes,
+    /// and at most 128 bytes.
+    /// When a new graphics Pipeline is set, or <see cref="Begin"/> is called, the push constants become invalidated and must
+    /// be set again.
+    /// </summary>
+    /// <typeparam name="T">The type of the data to set.</typeparam>
+    /// <param name="source">A readonly span containing the data to set.</param>
+    public unsafe void SetGraphicsPushConstants<T>(ReadOnlySpan<T> source) where T : unmanaged
+    {
+        fixed (T* ptr = source)
+        {
+            SetGraphicsPushConstants((IntPtr)ptr, (uint)(sizeof(T) * source.Length));
         }
     }
 
