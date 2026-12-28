@@ -491,7 +491,8 @@ public class OctreeNode<T>
             throw new NeoVeldridException("Can only clear the root OctreeNode.");
         }
 
-        RecycleNode();
+        RecycleChildren();
+        _items.Clear();
     }
 
     private void RecycleNode(bool recycleChildren = true)

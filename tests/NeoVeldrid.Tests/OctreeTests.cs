@@ -66,6 +66,23 @@ public class OctreeTests
         Assert.Equal(["existing1", "existing2", "moved"], GetItems(octree));
     }
 
+    [Fact]
+    public void Clear_ThenAddItems_ContainsOnlyNewItems()
+    {
+        Octree<string> octree = CreateOctree();
+        BoundingBox childItemBounds = ItemBounds(RootCenter + new Vector3(1f));
+        octree.AddItem(childItemBounds, "old");
+
+        octree.Clear();
+        Assert.Empty(GetItems(octree));
+
+        octree.AddItem(childItemBounds, "new1");
+        octree.AddItem(childItemBounds, "new2");
+        octree.AddItem(childItemBounds, "new3");
+        Assert.NotEmpty(octree.CurrentRoot.Children);
+        Assert.Equal(["new1", "new2", "new3"], GetItems(octree));
+    }
+
     private static Octree<string> CreateOctree()
     {
         Vector3 halfExtents = new Vector3(RootHalfExtent);
