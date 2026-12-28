@@ -586,7 +586,9 @@ public class OctreeNode<T>
                     BoundingBox childBounds = new BoundingBox(min, max);
                     OctreeNode<T> newChild;
 
-                    if (existingChild != null && existingChild.Bounds == childBounds)
+                    // The existing child is matched by its octant, because rounding can make its bounds
+                    // differ slightly from childBounds.
+                    if (existingChild != null && IsInOctant(existingChild.Bounds.GetCenter() - center, x, y, z))
                     {
                         newChild = existingChild;
                     }
@@ -595,7 +597,7 @@ public class OctreeNode<T>
                         newChild = _nodeCache.GetNode(ref childBounds);
                     }
 
-                    if (childBounds.Contains(ref itemBounds) == ContainmentType.Contains)
+                    if (newChild.Bounds.Contains(ref itemBounds) == ContainmentType.Contains)
                     {
                         Debug.Assert(childBigEnough == null);
                         childBigEnough = newChild;
@@ -616,6 +618,13 @@ public class OctreeNode<T>
         }
 #endif
         return childBigEnough;
+    }
+
+    private static bool IsInOctant(Vector3 offset, float x, float y, float z)
+    {
+        return (offset.X > 0) == (x > 0)
+            && (offset.Y > 0) == (y > 0)
+            && (offset.Z > 0) == (z > 0);
     }
 
     private void PushItemsToChildren()
