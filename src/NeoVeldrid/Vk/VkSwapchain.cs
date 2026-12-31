@@ -123,8 +123,14 @@ internal unsafe class VkSwapchain : Swapchain
             &imageIndex);
         if (result == Result.ErrorOutOfDateKhr)
         {
-            // No image was acquired, so the new swapchain has to acquire one itself.
-            RecreateAndReacquire(_framebuffer.Width, _framebuffer.Height);
+            // A new swapchain only helps if the window changed size. Some drivers report a hidden window as out of
+            // date until it is shown. Then there is no image, and the next SwapBuffers tries again.
+            if (HasSurfaceSizeChanged())
+            {
+                // No image was acquired, so the new swapchain has to acquire one itself.
+                RecreateAndReacquire(_framebuffer.Width, _framebuffer.Height);
+            }
+
             return false;
         }
         else if (result != Result.Success && result != Result.SuboptimalKhr)
@@ -154,6 +160,17 @@ internal unsafe class VkSwapchain : Swapchain
         }
     }
 
+    private bool HasSurfaceSizeChanged()
+    {
+        Result result = _gd.KhrSurface.GetPhysicalDeviceSurfaceCapabilities(_gd.PhysicalDevice, _surface, out SurfaceCapabilitiesKHR surfaceCapabilities);
+        CheckResult(result);
+
+        Extent2D min = surfaceCapabilities.MinImageExtent;
+        Extent2D max = surfaceCapabilities.MaxImageExtent;
+        return _framebuffer.Width < min.Width || _framebuffer.Width > max.Width
+            || _framebuffer.Height < min.Height || _framebuffer.Height > max.Height;
+    }
+
     private bool CreateSwapchain(uint width, uint height)
     {
         // Obtain the surface capabilities first -- this will indicate whether the surface has been lost.
@@ -175,6 +192,7 @@ internal unsafe class VkSwapchain : Swapchain
         }
 
         _currentImageIndex = 0;
+        _framebuffer.SetImageIndex(0);
         uint surfaceFormatCount = 0;
         result = _gd.KhrSurface.GetPhysicalDeviceSurfaceFormats(_gd.PhysicalDevice, _surface, ref surfaceFormatCount, null);
         CheckResult(result);

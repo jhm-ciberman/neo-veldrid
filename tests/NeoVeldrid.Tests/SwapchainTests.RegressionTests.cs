@@ -1,3 +1,5 @@
+using System;
+using System.Threading.Tasks;
 using NeoVeldrid.Sdl2;
 using NeoVeldrid.StartupUtilities;
 using Xunit;
@@ -45,6 +47,48 @@ public class SwapchainRegressionTests
     public void CreateWindowAndGraphicsDevice_OpenGL_HonorsSwapchainSrgbFormat()
     {
         AssertMainSwapchainIsSrgb(GraphicsBackend.OpenGL);
+    }
+#endif
+
+    // Regression test for a hang when a hidden window is resized. On some Linux drivers, a new
+    // swapchain of a hidden window is out of date from the start. The swapchain was recreated
+    // again and again, and Resize never returned.
+#if TEST_VULKAN
+    [Fact]
+    [Trait("Backend", "Vulkan")]
+    public async Task Resize_Vulkan_HiddenWindow_DoesNotHang()
+    {
+        TestUtils.CreateVulkanDeviceWithSwapchain(out Sdl2Window window, out GraphicsDevice gd);
+
+        MainThread.Invoke(() =>
+        {
+            window.Width = 400;
+            window.Height = 300;
+            window.PumpEvents();
+        });
+
+        Task resize = Task.Run(() =>
+        {
+            gd.ResizeMainWindow(400, 300);
+            for (int i = 0; i < 5; i++)
+            {
+                gd.SwapBuffers();
+            }
+        }, TestContext.Current.CancellationToken);
+
+        try
+        {
+            await resize.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        }
+        finally
+        {
+            // A device that hangs can't be disposed.
+            if (resize.IsCompleted)
+            {
+                gd.Dispose();
+                MainThread.Invoke(window.Close);
+            }
+        }
     }
 #endif
 
