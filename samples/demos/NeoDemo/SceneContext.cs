@@ -161,6 +161,8 @@ public class SceneContext
 
     internal void RecreateWindowSizedResources(GraphicsDevice gd, CommandList cl)
     {
+        gd.WaitForIdle(); // The GPU may still be using these resources.
+
         MainSceneColorTexture?.Dispose();
         MainSceneDepthTexture?.Dispose();
         MainSceneResolvedColorTexture?.Dispose();
