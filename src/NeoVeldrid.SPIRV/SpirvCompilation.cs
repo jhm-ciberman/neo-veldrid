@@ -10,6 +10,11 @@ namespace NeoVeldrid.SPIRV;
 /// </summary>
 public static unsafe class SpirvCompilation
 {
+    /// <summary>
+    /// The file name given to the GLSL compiler when the caller doesn't provide one.
+    /// </summary>
+    internal const string UnnamedFile = "<veldrid-spirv-input>";
+
     private static readonly Shaderc s_shaderc = new(
         SilkNativeContext.Create("shaderc_shared.dll", "libshaderc_shared.so", "libshaderc_shared.dylib")
     );
@@ -132,7 +137,7 @@ public static unsafe class SpirvCompilation
 
             ShaderKind shaderKind = GetShadercKind(stage);
             byte[] sourceBytes = Encoding.ASCII.GetBytes(sourceText);
-            if (string.IsNullOrEmpty(fileName)) fileName = "<veldrid-spirv-input>";
+            if (string.IsNullOrEmpty(fileName)) fileName = UnnamedFile;
             byte[] fileNameBytes = Encoding.UTF8.GetBytes(fileName + '\0');
             byte[] entryPointBytes = "main\0"u8.ToArray();
 
