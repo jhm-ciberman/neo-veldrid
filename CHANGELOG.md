@@ -26,6 +26,7 @@ In addition to SemVer defaults, an "Internal" section is used to denote changes 
 - [Utilities] `Octree<T>` no longer loses its existing items or throws a `NullReferenceException` when an item is added or moved outside the root bounds.
 - [Utilities] `Octree<T>` no longer crashes when items are added after `Clear`.
 - [Utilities] `OctreeNode<T>.MoveContainedItem` no longer duplicates the item when it is called on a node that does not directly contain it.
+- [Vulkan] `Swapchain.Resize` no longer hangs when a hidden window has changed size, for example with the NVIDIA driver on Linux.
 
 ## [1.3.1] - 2026-10-26
 
