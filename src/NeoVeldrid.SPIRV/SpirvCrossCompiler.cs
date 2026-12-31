@@ -93,8 +93,8 @@ internal static unsafe class SpirvCrossCompiler
             byte* fsSource = null;
             Check(cross, ctx, cross.CompilerCompile(vsCompiler, &vsSource));
             Check(cross, ctx, cross.CompilerCompile(fsCompiler, &fsSource));
-            string vsText = Marshal.PtrToStringUTF8((nint)vsSource);
-            string fsText = Marshal.PtrToStringUTF8((nint)fsSource);
+            string vsText = Marshal.PtrToStringUTF8((nint)vsSource)!;
+            string fsText = Marshal.PtrToStringUTF8((nint)fsSource)!;
 
             VertexElementDescription[] vertexElements = ReflectVertexInputs(cross, vsCompiler);
             ResourceLayoutDescription[] layouts = BuildResourceLayouts(allResources, isCompute: false);
@@ -159,7 +159,7 @@ internal static unsafe class SpirvCrossCompiler
 
             byte* csSource = null;
             Check(cross, ctx, cross.CompilerCompile(csCompiler, &csSource));
-            string csText = Marshal.PtrToStringUTF8((nint)csSource);
+            string csText = Marshal.PtrToStringUTF8((nint)csSource)!;
 
             ResourceLayoutDescription[] layouts = BuildResourceLayouts(allResources, isCompute: true);
             var reflection = new SpirvReflection(Array.Empty<VertexElementDescription>(), layouts);
@@ -191,7 +191,7 @@ internal static unsafe class SpirvCrossCompiler
 
     private class ResourceInfo
     {
-        public string Name;
+        public required string Name;
         public ResourceKind Kind;
         public uint[] IDs = new uint[2]; // 0 = VS/CS, 1 = FS
     }

@@ -34,7 +34,7 @@ public class GlslCompileOptions
     /// <summary>
     /// Constructs a new <see cref="GlslCompileOptions"/>.
     /// </summary>
-    public GlslCompileOptions(bool debug, params MacroDefinition[] macros)
+    public GlslCompileOptions(bool debug, params MacroDefinition[]? macros)
     {
         Debug = debug;
         Macros = macros ?? Array.Empty<MacroDefinition>();
