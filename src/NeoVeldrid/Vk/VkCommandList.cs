@@ -2,6 +2,7 @@ using System;
 using Silk.NET.Vulkan;
 using static NeoVeldrid.Vk.VulkanUtil;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Collections.Generic;
 using System.Collections.Concurrent;
 using System.Text;
@@ -35,6 +36,7 @@ internal unsafe class VkCommandList : CommandList
     private VkPipeline _currentGraphicsPipeline;
     private BoundResourceSetInfo[] _currentGraphicsResourceSets = Array.Empty<BoundResourceSetInfo>();
     private bool[] _graphicsResourceSetsChanged;
+    private PushConstantsState _graphicsPushConstants;
 
     private bool _newFramebuffer; // Render pass cycle state
 
@@ -42,6 +44,7 @@ internal unsafe class VkCommandList : CommandList
     private VkPipeline _currentComputePipeline;
     private BoundResourceSetInfo[] _currentComputeResourceSets = Array.Empty<BoundResourceSetInfo>();
     private bool[] _computeResourceSetsChanged;
+    private PushConstantsState _computePushConstants;
     private bool _computeWritesPending;
     private string _name;
 
@@ -182,6 +185,9 @@ internal unsafe class VkCommandList : CommandList
         _currentComputePipeline = null;
         ClearSets(_currentComputeResourceSets);
         _computeWritesPending = false;
+
+        _graphicsPushConstants = default;
+        _computePushConstants = default;
     }
 
     private protected override void ClearColorTargetCore(uint index, RgbaFloat clearColor)
@@ -303,6 +309,12 @@ internal unsafe class VkCommandList : CommandList
             _currentGraphicsPipeline.ResourceSetCount,
             PipelineBindPoint.Graphics,
             _currentGraphicsPipeline.PipelineLayout);
+
+        FlushPushConstants(
+            ref _graphicsPushConstants,
+            ref _computePushConstants,
+            _currentGraphicsPipeline.PipelineLayout,
+            ShaderStageFlags.AllGraphics);
     }
 
     private void FlushNewResourceSets(
@@ -416,6 +428,12 @@ internal unsafe class VkCommandList : CommandList
             _currentComputePipeline.ResourceSetCount,
             PipelineBindPoint.Compute,
             _currentComputePipeline.PipelineLayout);
+
+        FlushPushConstants(
+            ref _computePushConstants,
+            ref _graphicsPushConstants,
+            _currentComputePipeline.PipelineLayout,
+            ShaderStageFlags.ComputeBit);
     }
 
     private protected override void DispatchIndirectCore(DeviceBuffer indirectBuffer, uint offset)
@@ -783,13 +801,33 @@ internal unsafe class VkCommandList : CommandList
 
     private protected override void SetGraphicsPushConstantsCore(IntPtr source, uint sizeInBytes)
     {
-        _gd.Vk.CmdPushConstants(
-            _cb,
-            _currentGraphicsPipeline.PipelineLayout,
-            ShaderStageFlags.AllGraphics,
-            0,
-            sizeInBytes,
-            source.ToPointer());
+        _graphicsPushConstants.Set(source, sizeInBytes);
+    }
+
+    private protected override void SetComputePushConstantsCore(IntPtr source, uint sizeInBytes)
+    {
+        _computePushConstants.Set(source, sizeInBytes);
+    }
+
+    private void FlushPushConstants(
+        ref PushConstantsState pushConstants,
+        ref PushConstantsState otherPushConstants,
+        PipelineLayout pipelineLayout,
+        ShaderStageFlags stages)
+    {
+        if (!pushConstants.Changed)
+        {
+            return;
+        }
+
+        fixed (byte* data = pushConstants.Data)
+        {
+            _gd.Vk.CmdPushConstants(_cb, pipelineLayout, stages, 0, pushConstants.SizeInBytes, data);
+        }
+        pushConstants.Changed = false;
+
+        // Graphics and compute use different push constant ranges, so Vulkan requires the other values to be set again.
+        otherPushConstants.Changed = otherPushConstants.SizeInBytes != 0;
     }
 
     private protected override void UpdateBufferCore(DeviceBuffer buffer, uint bufferOffsetInBytes, IntPtr source, uint sizeInBytes)
@@ -1389,6 +1427,23 @@ internal unsafe class VkCommandList : CommandList
             {
                 buffer.Dispose();
             }
+        }
+    }
+
+    private struct PushConstantsState
+    {
+        public fixed byte Data[(int)MaxPushConstantsSize];
+        public uint SizeInBytes;
+        public bool Changed;
+
+        public void Set(IntPtr source, uint sizeInBytes)
+        {
+            fixed (byte* data = Data)
+            {
+                Unsafe.CopyBlock(data, source.ToPointer(), sizeInBytes);
+            }
+            SizeInBytes = sizeInBytes;
+            Changed = true;
         }
     }
 

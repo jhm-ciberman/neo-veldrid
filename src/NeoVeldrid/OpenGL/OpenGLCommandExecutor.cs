@@ -717,14 +717,7 @@ internal unsafe class OpenGLCommandExecutor
         Util.EnsureArrayMinimumSize(ref _vertexAttribDivisors, totalVertexElements);
 
         // Push constants
-        if (_graphicsPipeline.PushConstantsBuffer != null)
-        {
-            _gl.BindBufferBase(
-                BufferTargetARB.UniformBuffer,
-                _graphicsPipeline.PushConstantsBinding,
-                _graphicsPipeline.PushConstantsBuffer.Buffer);
-            CheckLastError();
-        }
+        BindPushConstantsBuffer(_graphicsPipeline);
     }
 
     public void GenerateMipmaps(Texture texture)
@@ -831,6 +824,21 @@ internal unsafe class OpenGLCommandExecutor
         // Shader Set
         _gl.UseProgram(_computePipeline.Program);
         CheckLastError();
+
+        // Push constants
+        BindPushConstantsBuffer(_computePipeline);
+    }
+
+    private void BindPushConstantsBuffer(OpenGLPipeline pipeline)
+    {
+        if (pipeline.PushConstantsBuffer != null)
+        {
+            _gl.BindBufferBase(
+                BufferTargetARB.UniformBuffer,
+                pipeline.PushConstantsBinding,
+                pipeline.PushConstantsBuffer.Buffer);
+            CheckLastError();
+        }
     }
 
     public void SetGraphicsResourceSet(uint slot, ResourceSet rs, uint dynamicOffsetCount, ref uint dynamicOffsets)
@@ -855,10 +863,20 @@ internal unsafe class OpenGLCommandExecutor
 
     public void SetGraphicsPushConstants(IntPtr dataPtr, uint sizeInBytes)
     {
-        // The shaders of the active Pipeline may not use push constants.
-        if (_graphicsPipeline.PushConstantsBuffer != null)
+        UpdatePushConstantsBuffer(_graphicsPipeline, dataPtr, sizeInBytes);
+    }
+
+    public void SetComputePushConstants(IntPtr dataPtr, uint sizeInBytes)
+    {
+        UpdatePushConstantsBuffer(_computePipeline, dataPtr, sizeInBytes);
+    }
+
+    private void UpdatePushConstantsBuffer(OpenGLPipeline pipeline, IntPtr dataPtr, uint sizeInBytes)
+    {
+        // The shaders of the Pipeline may not use push constants.
+        if (pipeline.PushConstantsBuffer != null)
         {
-            UpdateBuffer(_graphicsPipeline.PushConstantsBuffer, 0, dataPtr, sizeInBytes);
+            UpdateBuffer(pipeline.PushConstantsBuffer, 0, dataPtr, sizeInBytes);
         }
     }
 

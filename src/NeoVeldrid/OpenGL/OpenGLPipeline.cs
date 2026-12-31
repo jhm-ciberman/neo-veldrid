@@ -452,6 +452,7 @@ internal unsafe class OpenGLPipeline : Pipeline, OpenGLDeferredResource
         }
 
         ProcessResourceSetLayouts(ResourceLayouts);
+        CreatePushConstantsBuffer();
     }
 
     public bool GetUniformBindingForSlot(uint set, uint slot, out OpenGLUniformBinding binding)

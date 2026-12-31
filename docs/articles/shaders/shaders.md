@@ -25,7 +25,7 @@ NeoVeldrid supports "Specialization Constants", which enable you to create Shade
 
 ## Push Constants
 
-Push constants are a small block of data that you can change between draw calls without creating a [DeviceBuffer](xref:NeoVeldrid.DeviceBuffer) or a [ResourceSet](xref:NeoVeldrid.ResourceSet). See the [Push Constants](xref:push-constants) article for more information.
+Push constants are a small block of data that you can change between draw calls or compute dispatches without creating a [DeviceBuffer](xref:NeoVeldrid.DeviceBuffer) or a [ResourceSet](xref:NeoVeldrid.ResourceSet). See the [Push Constants](xref:push-constants) article for more information.
 
 ## Shader Resources
 

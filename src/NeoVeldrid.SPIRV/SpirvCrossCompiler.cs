@@ -152,6 +152,11 @@ internal static unsafe class SpirvCrossCompiler
                 RemapBindingsEsslSingleStage(cross, csCompiler, allResources);
             }
 
+            if (target != CrossCompileTarget.MSL)
+            {
+                SetupPushConstants(cross, csCompiler, target);
+            }
+
             byte* csSource = null;
             Check(cross, ctx, cross.CompilerCompile(csCompiler, &csSource));
             string csText = Marshal.PtrToStringUTF8((nint)csSource);
@@ -249,7 +254,7 @@ internal static unsafe class SpirvCrossCompiler
                 cross.CompilerOptionsSetUint(opts, Silk.NET.SPIRV.Cross.CompilerOption.GlslVersion, version);
                 cross.CompilerOptionsSetBool(opts, Silk.NET.SPIRV.Cross.CompilerOption.GlslES, 0);
                 cross.CompilerOptionsSetBool(opts, Silk.NET.SPIRV.Cross.CompilerOption.GlslEnable420PackExtension, 0);
-                cross.CompilerOptionsSetBool(opts, Silk.NET.SPIRV.Cross.CompilerOption.GlslEmitPushConstantAsUniformBuffer, (byte)(isCompute ? 0 : 1));
+                cross.CompilerOptionsSetBool(opts, Silk.NET.SPIRV.Cross.CompilerOption.GlslEmitPushConstantAsUniformBuffer, 1);
                 break;
             }
 
@@ -259,7 +264,7 @@ internal static unsafe class SpirvCrossCompiler
                 cross.CompilerOptionsSetUint(opts, Silk.NET.SPIRV.Cross.CompilerOption.GlslVersion, version);
                 cross.CompilerOptionsSetBool(opts, Silk.NET.SPIRV.Cross.CompilerOption.GlslES, 1);
                 cross.CompilerOptionsSetBool(opts, Silk.NET.SPIRV.Cross.CompilerOption.GlslEnable420PackExtension, 0);
-                cross.CompilerOptionsSetBool(opts, Silk.NET.SPIRV.Cross.CompilerOption.GlslEmitPushConstantAsUniformBuffer, (byte)(isCompute ? 0 : 1));
+                cross.CompilerOptionsSetBool(opts, Silk.NET.SPIRV.Cross.CompilerOption.GlslEmitPushConstantAsUniformBuffer, 1);
                 break;
             }
 

@@ -4,7 +4,7 @@ uid: push-constants
 
 # Push Constants
 
-Push constants are a small block of data that you can change between draw calls without creating a [DeviceBuffer](xref:NeoVeldrid.DeviceBuffer) or a [ResourceSet](xref:NeoVeldrid.ResourceSet). They are a good fit for data that is different for every object you draw, like a world matrix, a color, or an index into a structured buffer.
+Push constants are a small block of data that you can change between draw calls without creating a [DeviceBuffer](xref:NeoVeldrid.DeviceBuffer) or a [ResourceSet](xref:NeoVeldrid.ResourceSet). They are a good fit for data that is different for every object you draw, like a world matrix, a color, or an index into a structured buffer. Compute shaders can use them too.
 
 ## Using Push Constants
 
@@ -55,14 +55,28 @@ You can also pass an array or a span.
 
 Push constants are not part of a [ResourceLayout](xref:NeoVeldrid.ResourceLayout), so the Pipeline description doesn't change.
 
+## Compute Shaders
+
+Declare the block in the same way in a compute shader. After setting the compute Pipeline, call [SetComputePushConstants](xref:NeoVeldrid.CommandList#NeoVeldrid_CommandList_SetComputePushConstants__1___0__) before each dispatch:
+
+```C#
+commandList.SetPipeline(computePipeline);
+commandList.SetComputeResourceSet(0, resourceSet);
+
+DispatchInfo info = new DispatchInfo { Time = time };
+commandList.SetComputePushConstants(info);
+commandList.Dispatch(groupCountX, groupCountY, 1);
+```
+
+Graphics and compute push constants are separate. Setting one doesn't change the other.
+
 ## Rules
 
 * Push constants can hold up to 128 bytes, and their size must be a multiple of 4. That is enough for two `mat4` values. Use a [uniform buffer](xref:shaders-and-resources#uniform-buffer) for anything larger. On Vulkan, a block that is too large is only reported by the validation layers, so test your shaders with [GraphicsDeviceOptions.Debug](xref:NeoVeldrid.GraphicsDeviceOptions#NeoVeldrid_GraphicsDeviceOptions_Debug) enabled.
 * Pass the whole block in each call. It isn't possible to update only some of its fields.
-* Set the push constants again after you set a different graphics Pipeline, and after [CommandList.Begin](xref:NeoVeldrid.CommandList#NeoVeldrid_CommandList_Begin).
+* Set the push constants again after you set a different Pipeline of the same kind, graphics or compute, and after [CommandList.Begin](xref:NeoVeldrid.CommandList#NeoVeldrid_CommandList_Begin).
 * If more than one shader stage uses push constants, copy the whole block to each of them, with the same field names, types and order. If the blocks are different, nothing is drawn on OpenGL. For the same reason, don't use `layout(offset = N)` to give each stage its own part of the block.
 * A Pipeline that uses push constants can have up to 13 uniform buffers.
-* Push constants are only available to graphics Pipelines. Compute shaders can't use them.
 
 ## Memory Layout
 

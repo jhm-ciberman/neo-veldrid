@@ -20,6 +20,7 @@ internal interface OpenGLCommandEntryList
     void SetGraphicsResourceSet(uint slot, ResourceSet rs, uint dynamicOffsetCount, ref uint dynamicOffsets);
     void SetComputeResourceSet(uint slot, ResourceSet rs, uint dynamicOffsetCount, ref uint dynamicOffsets);
     void SetGraphicsPushConstants(IntPtr source, uint sizeInBytes);
+    void SetComputePushConstants(IntPtr source, uint sizeInBytes);
     void SetScissorRect(uint index, uint x, uint y, uint width, uint height);
     void SetVertexBuffer(uint index, DeviceBuffer buffer, uint offset);
     void SetViewport(uint index, ref Viewport viewport);

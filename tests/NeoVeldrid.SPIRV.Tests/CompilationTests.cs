@@ -138,6 +138,22 @@ public class CompilationTests
             CompilePushConstants("mat4 A; mat4 B; vec4 Color;", target));
     }
 
+    [Theory]
+    [InlineData(CrossCompileTarget.HLSL, "register(b13")]
+    [InlineData(CrossCompileTarget.GLSL, "uniform _PushConstants")]
+    [InlineData(CrossCompileTarget.ESSL, "uniform _PushConstants")]
+    public void ComputePushConstants_UseReservedNameOrRegister(CrossCompileTarget target, string expected)
+    {
+        byte[] code = Encoding.ASCII.GetBytes(@"
+#version 450
+layout(push_constant) uniform DispatchInfo { vec4 Value; } Dispatch;
+layout(set = 0, binding = 0) buffer Output { vec4 Result; };
+void main() { Result = Dispatch.Value; }
+");
+        ComputeCompilationResult result = SpirvCompilation.CompileCompute(code, target);
+        Assert.Contains(expected, result.ComputeShader);
+    }
+
     private static VertexFragmentCompilationResult CompilePushConstants(string members, CrossCompileTarget target)
     {
         string fragmentCode = $@"

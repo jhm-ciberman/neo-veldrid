@@ -370,6 +370,15 @@ internal unsafe class VkPipeline : Pipeline
         }
         pipelineLayoutCI.PSetLayouts = dsls;
 
+        PushConstantRange pushConstantRange = new PushConstantRange
+        {
+            StageFlags = ShaderStageFlags.ComputeBit,
+            Offset = 0,
+            Size = CommandList.MaxPushConstantsSize
+        };
+        pipelineLayoutCI.PushConstantRangeCount = 1;
+        pipelineLayoutCI.PPushConstantRanges = &pushConstantRange;
+
         _gd.Vk.CreatePipelineLayout(_gd.Device, in pipelineLayoutCI, null, out _pipelineLayout);
         pipelineCI.Layout = _pipelineLayout;
 

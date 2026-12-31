@@ -21,6 +21,13 @@ internal struct TwoVectors
     public Vector4 Second;
 }
 
+[StructLayout(LayoutKind.Sequential)]
+internal struct TestComputePushConstants
+{
+    public Vector4 Value;
+    public uint Index;
+}
+
 public abstract class PushConstantsTests<T> : GraphicsDeviceTestBase<T> where T : GraphicsDeviceCreator
 {
     private const string VertexCode = @"
@@ -66,6 +73,23 @@ layout(location = 0) out vec4 OutColor;
 void main()
 {
     OutColor = Draw.Color * Tint;
+}
+";
+
+    // The uniform buffer checks that push constants work next to one.
+    private const string ComputeCode = @"
+#version 450
+layout(push_constant, std140) uniform DispatchInfo
+{
+    vec4 Value;
+    uint Index;
+} Dispatch;
+layout(set = 0, binding = 0) uniform ScaleBuffer { vec4 Scale; };
+layout(set = 0, binding = 1) buffer Output { vec4 Results[]; };
+layout(local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
+void main()
+{
+    Results[Dispatch.Index] = Dispatch.Value * Scale;
 }
 ";
 
@@ -396,6 +420,138 @@ void main()
     }
 
     [Fact]
+    public void EachDispatch_UsesItsOwnPushConstants()
+    {
+        Assert.SkipUnless(GD.Features.ComputeShader, "Compute shaders are not supported");
+
+        Pipeline pipeline = CreateComputePipeline(out DeviceBuffer outputBuffer, out ResourceSet set);
+        TestComputePushConstants first = new TestComputePushConstants { Value = new Vector4(1, 2, 3, 4), Index = 0 };
+        TestComputePushConstants second = new TestComputePushConstants { Value = new Vector4(5, 6, 7, 8), Index = 1 };
+
+        CommandList cl = RF.CreateCommandList();
+        cl.Begin();
+        cl.SetPipeline(pipeline);
+        cl.SetComputeResourceSet(0, set);
+        cl.SetComputePushConstants(first);
+        cl.Dispatch(1, 1, 1);
+        cl.SetComputePushConstants(second);
+        cl.Dispatch(1, 1, 1);
+        cl.End();
+        GD.SubmitCommands(cl);
+        GD.WaitForIdle();
+
+        AssertOutput(outputBuffer, first.Value * 2, second.Value * 2);
+    }
+
+    [Fact]
+    public unsafe void AllComputeOverloads_SetTheSameData()
+    {
+        Assert.SkipUnless(GD.Features.ComputeShader, "Compute shaders are not supported");
+
+        Pipeline pipeline = CreateComputePipeline(out DeviceBuffer outputBuffer, out ResourceSet set);
+        CommandList cl = RF.CreateCommandList();
+
+        Action<float[]>[] overloads =
+        {
+            data => cl.SetComputePushConstants(MemoryMarshal.Read<TwoVectors>(MemoryMarshal.AsBytes<float>(data))),
+            data => cl.SetComputePushConstants(in MemoryMarshal.AsRef<TwoVectors>(MemoryMarshal.AsBytes<float>(data.AsSpan()))),
+            data => cl.SetComputePushConstants(data),
+            data => cl.SetComputePushConstants(data.AsSpan()),
+            data => cl.SetComputePushConstants((ReadOnlySpan<float>)data),
+            data => { fixed (float* ptr = data) { cl.SetComputePushConstants((IntPtr)ptr, 32); } }
+        };
+
+        for (int i = 0; i < overloads.Length; i++)
+        {
+            // The fifth float has the bits of the result index.
+            float[] first = { i, 1, 2, 3, 0, 0, 0, 0 };
+            float[] second = { i, 5, 6, 7, BitConverter.UInt32BitsToSingle(1), 0, 0, 0 };
+            cl.Begin();
+            cl.SetPipeline(pipeline);
+            cl.SetComputeResourceSet(0, set);
+            overloads[i](first);
+            cl.Dispatch(1, 1, 1);
+            overloads[i](second);
+            cl.Dispatch(1, 1, 1);
+            cl.End();
+            GD.SubmitCommands(cl);
+            GD.WaitForIdle();
+
+            AssertOutput(outputBuffer, new Vector4(i, 1, 2, 3) * 2, new Vector4(i, 5, 6, 7) * 2);
+        }
+    }
+
+    [Fact]
+    public void GraphicsAndComputePushConstants_AreIndependent()
+    {
+        Assert.SkipUnless(GD.Features.ComputeShader, "Compute shaders are not supported");
+
+        Texture target = CreateTarget();
+        Framebuffer framebuffer = RF.CreateFramebuffer(new FramebufferDescription(null, target));
+        Pipeline graphicsPipeline = CreatePipeline(framebuffer, CreateShaders(VertexCode, FragmentCode));
+        Pipeline computePipeline = CreateComputePipeline(out DeviceBuffer outputBuffer, out ResourceSet set);
+
+        TestPushConstants graphics = new TestPushConstants { Transform = Matrix4x4.Identity, Color = new Vector4(1, 2, 3, 4) };
+        TestComputePushConstants compute = new TestComputePushConstants { Value = new Vector4(5, 6, 7, 8), Index = 0 };
+        TestComputePushConstants lastCompute = new TestComputePushConstants { Value = new Vector4(9, 10, 11, 12), Index = 1 };
+
+        CommandList cl = RF.CreateCommandList();
+        cl.Begin();
+        cl.SetFramebuffer(framebuffer);
+        cl.SetPipeline(graphicsPipeline);
+        cl.SetPipeline(computePipeline);
+        cl.SetComputeResourceSet(0, set);
+
+        // The compute values are set first here, and used after a draw with other values.
+        cl.SetComputePushConstants(compute);
+        cl.SetGraphicsPushConstants(graphics);
+        cl.SetViewport(0, new Viewport(0, 0, 1, 1, 0, 1));
+        cl.Draw(3);
+        cl.Dispatch(1, 1, 1);
+
+        // The graphics values are not set again, and used after a dispatch with other values.
+        cl.SetComputePushConstants(lastCompute);
+        cl.Dispatch(1, 1, 1);
+        cl.SetViewport(0, new Viewport(1, 0, 1, 1, 0, 1));
+        cl.Draw(3);
+        cl.End();
+        GD.SubmitCommands(cl);
+        GD.WaitForIdle();
+
+        AssertPixels(target, new RgbaFloat(graphics.Color), new RgbaFloat(graphics.Color));
+        AssertOutput(outputBuffer, compute.Value * 2, lastCompute.Value * 2);
+    }
+
+    [Theory]
+    [InlineData(0u)]
+    [InlineData(6u)]
+    [InlineData(132u)]
+    public unsafe void SetComputePushConstants_InvalidSize_Throws(uint sizeInBytes)
+    {
+        Assert.SkipUnless(GD.Features.ComputeShader, "Compute shaders are not supported");
+
+        Pipeline pipeline = CreateComputePipeline(out _, out _);
+        byte* data = stackalloc byte[132];
+        IntPtr source = (IntPtr)data;
+
+        CommandList cl = RF.CreateCommandList();
+        cl.Begin();
+        cl.SetPipeline(pipeline);
+        Assert.Throws<NeoVeldridException>(() => cl.SetComputePushConstants(source, sizeInBytes));
+        cl.End();
+    }
+
+    [Fact]
+    public void SetComputePushConstants_NoPipeline_Throws()
+    {
+        Vector4 value = Vector4.One;
+        CommandList cl = RF.CreateCommandList();
+        cl.Begin();
+        Assert.Throws<NeoVeldridException>(() => cl.SetComputePushConstants(value));
+        cl.End();
+    }
+
+    [Fact]
     public void NativeShaders_CanUsePushConstants()
     {
         Assert.SkipWhen(GD.BackendType == GraphicsBackend.Vulkan, "The Vulkan backend only accepts SPIR-V.");
@@ -450,6 +606,54 @@ void main() { OutColor = Color; }
         AssertPixels(target, new RgbaFloat(color), new RgbaFloat(color));
     }
 
+    [Fact]
+    public void NativeComputeShaders_CanUsePushConstants()
+    {
+        Assert.SkipWhen(GD.BackendType == GraphicsBackend.Vulkan, "The Vulkan backend only accepts SPIR-V.");
+        Assert.SkipUnless(GD.Features.ComputeShader, "Compute shaders are not supported");
+
+        string code;
+        if (GD.BackendType == GraphicsBackend.Direct3D11)
+        {
+            code = @"
+cbuffer DispatchInfo : register(b13) { float4 Value; };
+RWByteAddressBuffer Output : register(u0);
+[numthreads(1, 1, 1)]
+void main() { Output.Store4(0, asuint(Value)); Output.Store4(16, asuint(Value * 2)); }
+";
+        }
+        else
+        {
+            string header = GD.BackendType == GraphicsBackend.OpenGLES ? "#version 310 es\n" : "#version 430\n";
+            code = header + @"
+layout(std140) uniform _PushConstants { vec4 Value; };
+layout(std430, binding = 0) buffer Output { vec4 Results[]; };
+layout(local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
+void main() { Results[0] = Value; Results[1] = Value * 2.0; }
+";
+        }
+
+        Shader shader = RF.CreateShader(new ShaderDescription(ShaderStages.Compute, Encoding.ASCII.GetBytes(code), "main"));
+        ResourceLayout layout = RF.CreateResourceLayout(new ResourceLayoutDescription(
+            new ResourceLayoutElementDescription("Output", ResourceKind.StructuredBufferReadWrite, ShaderStages.Compute)));
+        DeviceBuffer outputBuffer = RF.CreateBuffer(new BufferDescription(32, BufferUsage.StructuredBufferReadWrite, 16));
+        ResourceSet set = RF.CreateResourceSet(new ResourceSetDescription(layout, outputBuffer));
+        Pipeline pipeline = RF.CreateComputePipeline(new ComputePipelineDescription(shader, layout, 1, 1, 1));
+        Vector4 value = new Vector4(1, 2, 3, 4);
+
+        CommandList cl = RF.CreateCommandList();
+        cl.Begin();
+        cl.SetPipeline(pipeline);
+        cl.SetComputeResourceSet(0, set);
+        cl.SetComputePushConstants(value);
+        cl.Dispatch(1, 1, 1);
+        cl.End();
+        GD.SubmitCommands(cl);
+        GD.WaitForIdle();
+
+        AssertOutput(outputBuffer, value, value * 2);
+    }
+
     [Theory]
     [InlineData(0u)]
     [InlineData(6u)]
@@ -502,6 +706,30 @@ void main() { OutColor = Color; }
             new ShaderSetDescription(Array.Empty<VertexLayoutDescription>(), shaders),
             resourceLayouts,
             framebuffer.OutputDescription));
+    }
+
+    private Pipeline CreateComputePipeline(out DeviceBuffer outputBuffer, out ResourceSet set)
+    {
+        Shader shader = RF.CreateFromSpirv(new ShaderDescription(ShaderStages.Compute, Encoding.ASCII.GetBytes(ComputeCode), "main"));
+        ResourceLayout layout = RF.CreateResourceLayout(new ResourceLayoutDescription(
+            new ResourceLayoutElementDescription("ScaleBuffer", ResourceKind.UniformBuffer, ShaderStages.Compute),
+            new ResourceLayoutElementDescription("Output", ResourceKind.StructuredBufferReadWrite, ShaderStages.Compute)));
+        DeviceBuffer scaleBuffer = RF.CreateBuffer(new BufferDescription(16, BufferUsage.UniformBuffer));
+        GD.UpdateBuffer(scaleBuffer, 0, new Vector4(2, 2, 2, 2));
+        outputBuffer = RF.CreateBuffer(new BufferDescription(32, BufferUsage.StructuredBufferReadWrite, 16));
+        set = RF.CreateResourceSet(new ResourceSetDescription(layout, scaleBuffer, outputBuffer));
+        return RF.CreateComputePipeline(new ComputePipelineDescription(shader, layout, 1, 1, 1));
+    }
+
+    private void AssertOutput(DeviceBuffer outputBuffer, Vector4 first, Vector4 second)
+    {
+        DeviceBuffer readback = GetReadback(outputBuffer);
+        MappedResourceView<Vector4> view = GD.Map<Vector4>(readback, MapMode.Read);
+        Vector4 actualFirst = view[0];
+        Vector4 actualSecond = view[1];
+        GD.Unmap(readback);
+        Assert.Equal(first, actualFirst);
+        Assert.Equal(second, actualSecond);
     }
 
     private void AssertPixels(Texture target, RgbaFloat left, RgbaFloat right)
