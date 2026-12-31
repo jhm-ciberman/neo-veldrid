@@ -142,4 +142,86 @@ public class CompilationTests
         Assert.True(result.SpirvBytes.Length > 4);
         Assert.True(result.SpirvBytes.Length % 4 == 0);
     }
+
+    [Fact]
+    public void GlslErrors_ReportsEachError()
+    {
+        SpirvCompilationException ex = CompileInvalidGlsl(
+            "#version 450\nvoid main()\n{\n    float a = x;\n    float b = y;\n}\n");
+
+        Assert.Equal(
+            new[]
+            {
+                new GlslCompilationError("Vertex", 4, "'x' : undeclared identifier"),
+                new GlslCompilationError("Vertex", 5, "'y' : undeclared identifier"),
+            },
+            ex.Errors);
+    }
+
+    [Fact]
+    public void GlslErrors_WithoutLine_HasNullLine()
+    {
+        SpirvCompilationException ex = CompileInvalidGlsl("#version 450\nvoid foo() { }\n");
+
+        GlslCompilationError error = Assert.Single(ex.Errors);
+        Assert.Equal("Vertex", error.FileName);
+        Assert.Null(error.Line);
+        Assert.Contains("Missing entry point", error.Message);
+    }
+
+    [Fact]
+    public void GlslErrors_ExcludesWarnings()
+    {
+        SpirvCompilationException ex = CompileInvalidGlsl(
+            "#version 450\n#extension GL_FAKE_extension : warn\nvoid main() { float a = x; }\n");
+
+        Assert.Contains("warning", ex.Message);
+        GlslCompilationError error = Assert.Single(ex.Errors);
+        Assert.Equal(new GlslCompilationError("Vertex", 3, "'x' : undeclared identifier"), error);
+    }
+
+    [Fact]
+    public void GlslErrors_SpanningSeveralLines_IsOneError()
+    {
+        SpirvCompilationException ex = CompileInvalidGlsl("#version 450\nvoid f();\nvoid main() { f(); }\n");
+
+        GlslCompilationError error = Assert.Single(ex.Errors);
+        Assert.Null(error.Line);
+        Assert.Matches(@"No function definition \(body\) found:\n\s+f\($", error.Message);
+    }
+
+    [Theory]
+    [InlineData(@"C:\shaders\a.vert", @"C:\shaders\a.vert")]
+    [InlineData("shaders/my shader.vert", "shaders/my shader.vert")]
+    [InlineData(null, "<veldrid-spirv-input>")]
+    public void GlslErrors_ReportsFileName(string fileName, string expected)
+    {
+        SpirvCompilationException ex = CompileInvalidGlsl("#version 450\nvoid main() { float a = x; }\n", fileName);
+
+        Assert.Equal(new GlslCompilationError(expected, 2, "'x' : undeclared identifier"), Assert.Single(ex.Errors));
+    }
+
+    [Fact]
+    public void GlslErrors_FollowsLineDirective()
+    {
+        SpirvCompilationException ex = CompileInvalidGlsl("#version 450\n#line 100\nvoid main() { float a = x; }\n");
+
+        Assert.Equal(100, Assert.Single(ex.Errors).Line);
+    }
+
+    [Fact]
+    public void GlslErrors_WithAnotherCause_IsEmpty()
+    {
+        SpirvCompilationException ex = Assert.Throws<SpirvCompilationException>(() =>
+            SpirvCompilation.CompileGlslToSpirv("", "Vertex", ShaderStages.None, new GlslCompileOptions()));
+
+        Assert.Empty(ex.Errors);
+        Assert.Empty(new SpirvCompilationException("message").Errors);
+    }
+
+    private static SpirvCompilationException CompileInvalidGlsl(string source, string fileName = "Vertex")
+    {
+        return Assert.Throws<SpirvCompilationException>(() =>
+            SpirvCompilation.CompileGlslToSpirv(source, fileName, ShaderStages.Vertex, new GlslCompileOptions()));
+    }
 }

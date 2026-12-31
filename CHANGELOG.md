@@ -12,6 +12,7 @@ In addition to SemVer defaults, an "Internal" section is used to denote changes 
 ### Added
 
 - [ImGui] Added `ImGuiRenderer.RenderLastFrame`, which draws the last rendered ImGui frame again into another framebuffer, such as a screenshot or a second view. The framebuffer can have a different size and format.
+- [SPIRV] Added `SpirvCompilationException.Errors`, which gives the file name, line number and message of each GLSL error.
 
 ### Changed
 
