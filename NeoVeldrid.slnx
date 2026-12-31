@@ -19,6 +19,7 @@
         <Project Path="samples/techniques/ImageTint/ImageTint.csproj" />
         <Project Path="samples/techniques/Instancing/Instancing.csproj" />
         <Project Path="samples/techniques/Offscreen/Offscreen.csproj" />
+        <Project Path="samples/techniques/PushConstants/PushConstants.csproj" />
         <Project Path="samples/techniques/TexturedCube/TexturedCube.csproj" />
     </Folder>
     <Folder Name="/src/">

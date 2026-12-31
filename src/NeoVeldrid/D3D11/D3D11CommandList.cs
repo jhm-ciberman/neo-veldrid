@@ -85,6 +85,10 @@ internal unsafe class D3D11CommandList : CommandList
     private readonly List<D3D11Buffer> _availableStagingBuffers = new List<D3D11Buffer>();
     private readonly List<D3D11Buffer> _submittedStagingBuffers = new List<D3D11Buffer>();
 
+    // Push constants are emulated with a uniform buffer in the last constant buffer slot.
+    private const int PushConstantsSlot = 13;
+    private D3D11Buffer _pushConstantsBuffer;
+
     private readonly List<D3D11Swapchain> _referencedSwapchains = new List<D3D11Swapchain>();
 
     /// <summary>
@@ -409,6 +413,36 @@ internal unsafe class D3D11CommandList : CommandList
         _computeResourceSets[slot].Offsets.Dispose();
         _computeResourceSets[slot] = new BoundResourceSetInfo(set, dynamicOffsetsCount, ref dynamicOffsets);
         ActivateResourceSet(slot, _computeResourceSets[slot], false);
+    }
+
+    private protected override void SetGraphicsPushConstantsCore(IntPtr source, uint sizeInBytes)
+    {
+        if (_pushConstantsBuffer == null)
+        {
+            DeviceBuffer buffer = _gd.ResourceFactory.CreateBuffer(
+                new BufferDescription(MaxPushConstantsSize, BufferUsage.UniformBuffer | BufferUsage.Dynamic));
+            _pushConstantsBuffer = Util.AssertSubtype<DeviceBuffer, D3D11Buffer>(buffer);
+        }
+
+        MappedSubresource msb;
+        SilkMarshal.ThrowHResult(
+            Ctx->Map(
+                (ID3D11Resource*)_pushConstantsBuffer.Buffer,
+                0,
+                Map.WriteDiscard,
+                0,
+                &msb));
+        Unsafe.CopyBlock(msb.PData, source.ToPointer(), sizeInBytes);
+        Ctx->Unmap((ID3D11Resource*)_pushConstantsBuffer.Buffer, 0);
+
+        // Bindings of the geometry and tessellation stages are not cached, so they are skipped when the Pipeline doesn't use them.
+        ShaderStages stages = ShaderStages.Vertex | ShaderStages.Fragment;
+        if (_geometryShader != null) { stages |= ShaderStages.Geometry; }
+        if (_hullShader != null) { stages |= ShaderStages.TessellationControl; }
+        if (_domainShader != null) { stages |= ShaderStages.TessellationEvaluation; }
+
+        D3D11BufferRange range = new D3D11BufferRange(_pushConstantsBuffer, 0, MaxPushConstantsSize);
+        BindUniformBuffer(range, PushConstantsSlot, stages);
     }
 
     private void ActivateResourceSet(uint slot, BoundResourceSetInfo brsi, bool graphics)
@@ -1561,6 +1595,8 @@ internal unsafe class D3D11CommandList : CommandList
                 buffer.Dispose();
             }
             _availableStagingBuffers.Clear();
+
+            _pushConstantsBuffer?.Dispose();
 
             _disposed = true;
         }

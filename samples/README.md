@@ -13,6 +13,7 @@ Simple, focused samples demonstrating specific techniques or API usage patterns.
 | **GettingStarted** | Colored quad. Minimal NeoVeldrid usage. | `dotnet run --project samples/techniques/GettingStarted/GettingStarted.csproj` |
 | **ImageTint** | Compute shader that tints an image (headless). | `dotnet run --project samples/techniques/ImageTint/ImageTint.csproj -- <input.png> <output.png>` |
 | **TexturedCube** | Textured 3D cube with depth buffer. | `dotnet run --project samples/techniques/TexturedCube/TexturedCube.csproj` |
+| **PushConstants** | Many cubes, each with its own push constants. | `dotnet run --project samples/techniques/PushConstants/PushConstants.csproj` |
 | **Offscreen** | Render-to-texture using framebuffers. | `dotnet run --project samples/techniques/Offscreen/Offscreen.csproj` |
 | **Instancing** | Instanced drawing with texture arrays. | `dotnet run --project samples/techniques/Instancing/Instancing.csproj` |
 | **ComputeTexture** | Compute shader writing to a texture. | `dotnet run --project samples/techniques/ComputeTexture/ComputeTexture.csproj` |

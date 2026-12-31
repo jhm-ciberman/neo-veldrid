@@ -781,6 +781,17 @@ internal unsafe class VkCommandList : CommandList
         }
     }
 
+    private protected override void SetGraphicsPushConstantsCore(IntPtr source, uint sizeInBytes)
+    {
+        _gd.Vk.CmdPushConstants(
+            _cb,
+            _currentGraphicsPipeline.PipelineLayout,
+            ShaderStageFlags.AllGraphics,
+            0,
+            sizeInBytes,
+            source.ToPointer());
+    }
+
     private protected override void UpdateBufferCore(DeviceBuffer buffer, uint bufferOffsetInBytes, IntPtr source, uint sizeInBytes)
     {
         VkBuffer stagingBuffer = GetStagingBuffer(sizeInBytes);

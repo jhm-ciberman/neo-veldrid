@@ -43,6 +43,8 @@
     href: shaders/compute-shaders.md
   - name: Specialization Constants
     href: shaders/specialization-constants.md
+  - name: Push Constants
+    href: shaders/push-constants.md
   - name: Writing Portable Shaders
     href: shaders/portable-shaders.md
 

@@ -23,6 +23,12 @@ internal static unsafe class SpirvCrossCompiler
         SilkNativeContext.Create("spirv-cross.dll", "libspirv-cross.so", "libspirv-cross.dylib")
     );
 
+    private const uint MaxPushConstantsSize = 128;
+    // The D3D11 backend binds the push constants to this constant buffer register.
+    private const uint PushConstantsHlslRegister = 13;
+    // The OpenGL backends find the push constant block by this name.
+    private const string PushConstantsBlockName = "_PushConstants";
+
     internal static VertexFragmentCompilationResult CompileVertexFragment(
         byte[] vsSpirv, byte[] fsSpirv, CrossCompileTarget target, CrossCompileOptions options)
     {
@@ -75,6 +81,12 @@ internal static unsafe class SpirvCrossCompiler
             if (target == CrossCompileTarget.ESSL)
             {
                 RemapBindingsEssl(cross, vsCompiler, fsCompiler, allResources);
+            }
+
+            if (target != CrossCompileTarget.MSL)
+            {
+                SetupPushConstants(cross, vsCompiler, target);
+                SetupPushConstants(cross, fsCompiler, target);
             }
 
             byte* vsSource = null;
@@ -237,6 +249,7 @@ internal static unsafe class SpirvCrossCompiler
                 cross.CompilerOptionsSetUint(opts, Silk.NET.SPIRV.Cross.CompilerOption.GlslVersion, version);
                 cross.CompilerOptionsSetBool(opts, Silk.NET.SPIRV.Cross.CompilerOption.GlslES, 0);
                 cross.CompilerOptionsSetBool(opts, Silk.NET.SPIRV.Cross.CompilerOption.GlslEnable420PackExtension, 0);
+                cross.CompilerOptionsSetBool(opts, Silk.NET.SPIRV.Cross.CompilerOption.GlslEmitPushConstantAsUniformBuffer, (byte)(isCompute ? 0 : 1));
                 break;
             }
 
@@ -246,6 +259,7 @@ internal static unsafe class SpirvCrossCompiler
                 cross.CompilerOptionsSetUint(opts, Silk.NET.SPIRV.Cross.CompilerOption.GlslVersion, version);
                 cross.CompilerOptionsSetBool(opts, Silk.NET.SPIRV.Cross.CompilerOption.GlslES, 1);
                 cross.CompilerOptionsSetBool(opts, Silk.NET.SPIRV.Cross.CompilerOption.GlslEnable420PackExtension, 0);
+                cross.CompilerOptionsSetBool(opts, Silk.NET.SPIRV.Cross.CompilerOption.GlslEmitPushConstantAsUniformBuffer, (byte)(isCompute ? 0 : 1));
                 break;
             }
 
@@ -556,6 +570,44 @@ internal static unsafe class SpirvCrossCompiler
             {
                 cross.CompilerSetDecoration(compiler, kvp.Value.IDs[0], Decoration.Binding, imageIndex++);
             }
+        }
+    }
+
+    private static void SetupPushConstants(Cross cross, SpvcCompiler* compiler, CrossCompileTarget target)
+    {
+        SpvcResources* resources = null;
+        Check(cross, null, cross.CompilerCreateShaderResources(compiler, &resources));
+        ReflectedResource* pushConstants = null;
+        nuint count = 0;
+        cross.ResourcesGetResourceListForType(resources, ResourceType.PushConstant, &pushConstants, &count);
+        if (count == 0) return;
+
+        // SPIR-V allows a single push constant block per entry point.
+        ReflectedResource block = pushConstants[0];
+
+        nuint size = 0;
+        CrossType* type = cross.CompilerGetTypeHandle(compiler, block.BaseTypeId);
+        Check(cross, null, cross.CompilerGetDeclaredStructSize(compiler, type, &size));
+        if (size > MaxPushConstantsSize)
+        {
+            throw new SpirvCompilationException(
+                $"The push constant block is {size} bytes, but it can't be larger than {MaxPushConstantsSize} bytes.");
+        }
+
+        if (target == CrossCompileTarget.HLSL)
+        {
+            var layout = new HlslRootConstants
+            {
+                Start = 0,
+                End = MaxPushConstantsSize,
+                Binding = PushConstantsHlslRegister,
+                Space = 0
+            };
+            Check(cross, null, cross.CompilerHlslSetRootConstantsLayout(compiler, &layout, 1));
+        }
+        else
+        {
+            SetNativeName(cross, compiler, block.BaseTypeId, PushConstantsBlockName);
         }
     }
 

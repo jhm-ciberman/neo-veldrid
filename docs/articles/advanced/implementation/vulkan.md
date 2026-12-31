@@ -27,6 +27,7 @@ Vulkan [GraphicsDevices](xref:NeoVeldrid.GraphicsDevice) can be created with a [
 | [Framebuffer](xref:NeoVeldrid.Framebuffer) | [VkFramebuffer](https://www.khronos.org/registry/vulkan/specs/1.0/man/html/VkFramebuffer.html) | |
 | [ResourceLayout](xref:NeoVeldrid.ResourceLayout) | [VkDescriptorSetLayout](https://www.khronos.org/registry/vulkan/specs/1.0/man/html/VkDescriptorSetLayout.html) | |
 | [ResourceSet](xref:NeoVeldrid.ResourceSet) | [VkDescriptorSet](https://www.khronos.org/registry/vulkan/specs/1.0/man/html/VkDescriptorSet.html) | |
+| [Push constants](xref:push-constants) | [vkCmdPushConstants](https://www.khronos.org/registry/vulkan/specs/1.0/man/html/vkCmdPushConstants.html) | |
 | [Swapchain](xref:NeoVeldrid.GraphicsDevice#NeoVeldrid_GraphicsDevice_SwapchainFramebuffer) | VkSwapchainKHR | |
 
 ## Notes

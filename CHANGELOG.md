@@ -11,6 +11,7 @@ In addition to SemVer defaults, an "Internal" section is used to denote changes 
 
 ### Added
 
+- [Core] Push constants, with the new `CommandList.SetGraphicsPushConstants` method. They let you give each draw call up to 128 bytes of its own data without a uniform buffer. See the [Push Constants](https://jhm-ciberman.github.io/neo-veldrid/articles/shaders/push-constants.html) article for details.
 - [ImGui] Added `ImGuiRenderer.RenderLastFrame`, which draws the last rendered ImGui frame again into another framebuffer, such as a screenshot or a second view. The framebuffer can have a different size and format.
 - [SPIRV] Added `SpirvCompilationException.Errors`, which gives the file name, line number and message of each GLSL error.
 
