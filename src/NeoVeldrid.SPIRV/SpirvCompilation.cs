@@ -158,7 +158,9 @@ public static unsafe class SpirvCompilation
                 string errorMsg = errorMsgPtr != null
                     ? Marshal.PtrToStringUTF8((nint)errorMsgPtr)
                     : "Unknown error";
-                throw new SpirvCompilationException("GLSL compilation failed: " + errorMsg);
+                throw new SpirvCompilationException(
+                    "GLSL compilation failed: " + errorMsg,
+                    GlslErrorParser.Parse(errorMsg, fileName));
             }
 
             byte* bytesPtr = shaderc.ResultGetBytes(result);
