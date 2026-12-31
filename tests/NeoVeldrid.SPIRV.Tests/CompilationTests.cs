@@ -193,6 +193,7 @@ public class CompilationTests
     [Theory]
     [InlineData(@"C:\shaders\a.vert", @"C:\shaders\a.vert")]
     [InlineData("shaders/my shader.vert", "shaders/my shader.vert")]
+    [InlineData("shaders/José.vert", "shaders/José.vert")]
     [InlineData(null, "<veldrid-spirv-input>")]
     public void GlslErrors_ReportsFileName(string fileName, string expected)
     {

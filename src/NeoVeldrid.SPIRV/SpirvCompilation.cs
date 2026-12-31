@@ -133,7 +133,7 @@ public static unsafe class SpirvCompilation
             ShaderKind shaderKind = GetShadercKind(stage);
             byte[] sourceBytes = Encoding.ASCII.GetBytes(sourceText);
             if (string.IsNullOrEmpty(fileName)) fileName = "<veldrid-spirv-input>";
-            byte[] fileNameBytes = Encoding.ASCII.GetBytes(fileName + '\0');
+            byte[] fileNameBytes = Encoding.UTF8.GetBytes(fileName + '\0');
             byte[] entryPointBytes = "main\0"u8.ToArray();
 
             fixed (byte* sourcePtr = sourceBytes)
