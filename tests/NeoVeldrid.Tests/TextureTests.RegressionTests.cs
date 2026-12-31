@@ -137,3 +137,94 @@ public abstract partial class TextureTestBase<T> where T : GraphicsDeviceCreator
         public Half Y;
     }
 }
+
+#if TEST_VULKAN
+// Regression tests for a bug where the Vulkan backend created its images with the Preinitialized
+// layout. That layout is only meant for linear images whose memory is written by the host, and
+// recent validation layers report it as an error for optimal images
+// (VUID-VkImageCreateInfo-initialLayout-12478).
+//
+// The bug is only detected when the Vulkan validation layers are installed. Without them these tests
+// only check that the calls succeed and, for the compute shader, that its output is correct.
+[Trait("Backend", "Vulkan")]
+public class VulkanTextureLayoutRegressionTests : GraphicsDeviceTestBase<VulkanDeviceCreator>
+{
+    // Covers creating the image and the clear or transition that the constructor submits. A texture that
+    // is only used as storage has neither, so it is still in its initial layout afterwards.
+    [Theory]
+    [InlineData(PixelFormat.R8_G8_B8_A8_UNorm, TextureUsage.Sampled)]
+    [InlineData(PixelFormat.R8_G8_B8_A8_UNorm, TextureUsage.Storage)]
+    [InlineData(PixelFormat.R8_G8_B8_A8_UNorm, TextureUsage.Sampled | TextureUsage.Storage)]
+    [InlineData(PixelFormat.R8_G8_B8_A8_UNorm, TextureUsage.Sampled | TextureUsage.Cubemap)]
+    [InlineData(PixelFormat.R8_G8_B8_A8_UNorm, TextureUsage.RenderTarget)]
+    [InlineData(PixelFormat.R8_G8_B8_A8_UNorm, TextureUsage.RenderTarget | TextureUsage.Sampled)]
+    [InlineData(PixelFormat.R16_UNorm, TextureUsage.DepthStencil)]
+    [InlineData(PixelFormat.R16_UNorm, TextureUsage.DepthStencil | TextureUsage.Sampled)]
+    public void CreateTexture_ReportsNoValidationErrors(PixelFormat format, TextureUsage usage)
+    {
+        RF.CreateTexture(TextureDescription.Texture2D(16, 16, 2, 1, format, usage));
+
+        // Throws if a validation error was reported.
+        GD.WaitForIdle();
+    }
+
+    // Covers the transition out of the initial layout when the first use is a copy. Nothing has been
+    // written to the source, so its contents are undefined and must not be checked.
+    [Fact]
+    public void CopyTexture_FromNewStorageTexture_ReportsNoValidationErrors()
+    {
+        Texture source = RF.CreateTexture(TextureDescription.Texture2D(
+            16, 16, 1, 1, PixelFormat.R8_G8_B8_A8_UNorm, TextureUsage.Storage));
+        Texture destination = RF.CreateTexture(TextureDescription.Texture2D(
+            16, 16, 1, 1, PixelFormat.R8_G8_B8_A8_UNorm, TextureUsage.Staging));
+
+        CommandList cl = RF.CreateCommandList();
+        cl.Begin();
+        cl.CopyTexture(source, destination);
+        cl.End();
+        GD.SubmitCommands(cl);
+        GD.WaitForIdle();
+    }
+
+    // Covers the transition out of the initial layout when the first use is a compute shader. The shader
+    // writes every texel, so the contents are defined afterwards and can be checked.
+    [Theory]
+    [InlineData(TextureUsage.Storage)]
+    [InlineData(TextureUsage.Storage | TextureUsage.Sampled)]
+    public void Dispatch_WritingNewStorageTexture_WritesEveryTexel(TextureUsage usage)
+    {
+        const uint Size = 4;
+        Texture texture = RF.CreateTexture(TextureDescription.Texture2D(
+            Size, Size, 1, 1, PixelFormat.R32_G32_B32_A32_Float, usage));
+
+        ResourceLayout layout = RF.CreateResourceLayout(new ResourceLayoutDescription(
+            new ResourceLayoutElementDescription("ComputeOutput", ResourceKind.TextureReadWrite, ShaderStages.Compute)));
+        ResourceSet set = RF.CreateResourceSet(new ResourceSetDescription(layout, texture));
+        Pipeline pipeline = RF.CreateComputePipeline(new ComputePipelineDescription(
+            TestShaders.LoadCompute(RF, "ComputeTextureGenerator"), layout, 4, 1, 1));
+
+        CommandList cl = RF.CreateCommandList();
+        cl.Begin();
+        cl.SetPipeline(pipeline);
+        cl.SetComputeResourceSet(0, set);
+        cl.Dispatch(Size / 4, Size, 1);
+        cl.End();
+        GD.SubmitCommands(cl);
+
+        // Throws if a validation error was reported.
+        GD.WaitForIdle();
+
+        RgbaFloat[] expectedColumns = { RgbaFloat.Red, RgbaFloat.Green, RgbaFloat.Blue, RgbaFloat.White };
+        Texture readback = GetReadback(texture);
+        MappedResourceView<RgbaFloat> view = GD.Map<RgbaFloat>(readback, MapMode.Read);
+        for (int y = 0; y < Size; y++)
+        {
+            for (int x = 0; x < Size; x++)
+            {
+                Assert.Equal(expectedColumns[x], view[x, y]);
+            }
+        }
+        GD.Unmap(readback);
+    }
+}
+#endif

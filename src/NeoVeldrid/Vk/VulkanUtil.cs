@@ -198,21 +198,21 @@ internal unsafe static class VulkanUtil
             srcStageFlags = PipelineStageFlags.FragmentShaderBit;
             dstStageFlags = PipelineStageFlags.TransferBit;
         }
-        else if (oldLayout == ImageLayout.Preinitialized && newLayout == ImageLayout.TransferSrcOptimal)
+        else if ((oldLayout == ImageLayout.Undefined || oldLayout == ImageLayout.Preinitialized) && newLayout == ImageLayout.TransferSrcOptimal)
         {
             barrier.SrcAccessMask = AccessFlags.None;
             barrier.DstAccessMask = AccessFlags.TransferReadBit;
             srcStageFlags = PipelineStageFlags.TopOfPipeBit;
             dstStageFlags = PipelineStageFlags.TransferBit;
         }
-        else if (oldLayout == ImageLayout.Preinitialized && newLayout == ImageLayout.General)
+        else if ((oldLayout == ImageLayout.Undefined || oldLayout == ImageLayout.Preinitialized) && newLayout == ImageLayout.General)
         {
             barrier.SrcAccessMask = AccessFlags.None;
             barrier.DstAccessMask = AccessFlags.ShaderReadBit | AccessFlags.ShaderWriteBit;
             srcStageFlags = PipelineStageFlags.TopOfPipeBit;
             dstStageFlags = PipelineStageFlags.ComputeShaderBit;
         }
-        else if (oldLayout == ImageLayout.Preinitialized && newLayout == ImageLayout.ShaderReadOnlyOptimal)
+        else if ((oldLayout == ImageLayout.Undefined || oldLayout == ImageLayout.Preinitialized) && newLayout == ImageLayout.ShaderReadOnlyOptimal)
         {
             barrier.SrcAccessMask = AccessFlags.None;
             barrier.DstAccessMask = AccessFlags.ShaderReadBit;
