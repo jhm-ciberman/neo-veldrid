@@ -21,12 +21,12 @@ public class SpirvCompilationException : Exception
     /// <summary>
     /// Constructs a new <see cref="SpirvCompilationException"/> with the given message.
     /// </summary>
-    public SpirvCompilationException(string message) : base(message) { }
+    public SpirvCompilationException(string? message) : base(message) { }
 
     /// <summary>
     /// Constructs a new <see cref="SpirvCompilationException"/> with the given message and inner exception.
     /// </summary>
-    public SpirvCompilationException(string message, Exception innerException) : base(message, innerException) { }
+    public SpirvCompilationException(string? message, Exception? innerException) : base(message, innerException) { }
 
     internal SpirvCompilationException(string message, IReadOnlyList<GlslCompilationError> errors) : base(message)
     {

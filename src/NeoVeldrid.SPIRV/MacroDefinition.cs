@@ -12,7 +12,7 @@ public class MacroDefinition
     /// <summary>
     /// The macro's replacement value. May be null.
     /// </summary>
-    public string Value { get; set; }
+    public string? Value { get; set; }
 
     /// <summary>
     /// Constructs a new <see cref="MacroDefinition"/> with no value.
@@ -25,11 +25,9 @@ public class MacroDefinition
     /// <summary>
     /// Constructs a new <see cref="MacroDefinition"/> with a value.
     /// </summary>
-    public MacroDefinition(string name, string value)
+    public MacroDefinition(string name, string? value)
     {
         Name = name;
         Value = value;
     }
-
-    internal MacroDefinition() { }
 }

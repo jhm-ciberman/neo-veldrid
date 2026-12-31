@@ -87,7 +87,7 @@ public static unsafe class SpirvCompilation
     /// <returns>A <see cref="SpirvCompilationResult"/> containing the compiled SPIR-V bytecode.</returns>
     public static SpirvCompilationResult CompileGlslToSpirv(
         string sourceText,
-        string fileName,
+        string? fileName,
         ShaderStages stage,
         GlslCompileOptions options)
     {
@@ -161,7 +161,7 @@ public static unsafe class SpirvCompilation
             {
                 byte* errorMsgPtr = shaderc.ResultGetErrorMessage(result);
                 string errorMsg = errorMsgPtr != null
-                    ? Marshal.PtrToStringUTF8((nint)errorMsgPtr)
+                    ? Marshal.PtrToStringUTF8((nint)errorMsgPtr)!
                     : "Unknown error";
                 throw new SpirvCompilationException(
                     "GLSL compilation failed: " + errorMsg,

@@ -24,7 +24,7 @@ internal static partial class GlslErrorParser
     {
         List<GlslCompilationError> errors = new();
         bool insideError = false;
-        string linePrefix = null;
+        string? linePrefix = null;
 
         foreach (string rawLine in output.Split('\n'))
         {
@@ -50,7 +50,7 @@ internal static partial class GlslErrorParser
             }
             else if (insideError)
             {
-                errors[^1] = AppendLine(errors[^1], line, linePrefix);
+                errors[^1] = AppendLine(errors[^1], line, linePrefix!);
             }
         }
 
@@ -62,7 +62,7 @@ internal static partial class GlslErrorParser
         return errors.AsReadOnly();
     }
 
-    private static string ToReportedFileName(string fileName)
+    private static string? ToReportedFileName(string fileName)
     {
         return fileName == SpirvCompilation.UnnamedFile ? null : fileName;
     }

@@ -2,6 +2,7 @@
 
     <PropertyGroup>
         <IsPackable>true</IsPackable>
+        <Nullable>enable</Nullable>
         <IsAotCompatible>true</IsAotCompatible>
         <Description>SPIR-V cross-compilation for NeoVeldrid using Silk.NET. Compiles GLSL to SPIR-V and cross-compiles SPIR-V to HLSL, GLSL, and ESSL.</Description>
         <PackageTags>3D Graphics Direct3D DirectX Vulkan OpenGL Core Game SPIRV Shader</PackageTags>
