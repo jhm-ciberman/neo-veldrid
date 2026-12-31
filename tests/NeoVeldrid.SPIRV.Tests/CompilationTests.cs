@@ -193,12 +193,24 @@ public class CompilationTests
     [Theory]
     [InlineData(@"C:\shaders\a.vert", @"C:\shaders\a.vert")]
     [InlineData("shaders/my shader.vert", "shaders/my shader.vert")]
-    [InlineData(null, "<veldrid-spirv-input>")]
+    [InlineData("shaders/José.vert", "shaders/José.vert")]
+    [InlineData(null, null)]
+    [InlineData("", null)]
     public void GlslErrors_ReportsFileName(string fileName, string expected)
     {
         SpirvCompilationException ex = CompileInvalidGlsl("#version 450\nvoid main() { float a = x; }\n", fileName);
 
         Assert.Equal(new GlslCompilationError(expected, 2, "'x' : undeclared identifier"), Assert.Single(ex.Errors));
+    }
+
+    [Fact]
+    public void GlslErrors_WithoutFileName_SpanningSeveralLines_IsOneError()
+    {
+        SpirvCompilationException ex = CompileInvalidGlsl("#version 450\nvoid f();\nvoid main() { f(); }\n", null);
+
+        GlslCompilationError error = Assert.Single(ex.Errors);
+        Assert.Null(error.FileName);
+        Assert.DoesNotContain("veldrid-spirv-input", error.Message);
     }
 
     [Fact]
