@@ -149,6 +149,31 @@ internal unsafe static class VulkanUtil
         catch { return false; }
     }
 
+    /// <summary>
+    /// Gets the dependency that makes a render pass wait for the attachment writes of the previous ones.
+    /// Framebuffers and pipelines must use the same dependency for their render passes to be compatible.
+    /// </summary>
+    public static SubpassDependency GetExternalSubpassDependency(bool hasDepthAttachment)
+    {
+        SubpassDependency dependency = new SubpassDependency();
+        dependency.SrcSubpass = VkApi.SubpassExternal;
+        dependency.SrcStageMask = PipelineStageFlags.ColorAttachmentOutputBit;
+        dependency.SrcAccessMask = AccessFlags.ColorAttachmentWriteBit;
+        dependency.DstStageMask = PipelineStageFlags.ColorAttachmentOutputBit;
+        dependency.DstAccessMask = AccessFlags.ColorAttachmentReadBit | AccessFlags.ColorAttachmentWriteBit;
+
+        if (hasDepthAttachment)
+        {
+            const PipelineStageFlags depthStages = PipelineStageFlags.EarlyFragmentTestsBit | PipelineStageFlags.LateFragmentTestsBit;
+            dependency.SrcStageMask |= depthStages;
+            dependency.SrcAccessMask |= AccessFlags.DepthStencilAttachmentWriteBit;
+            dependency.DstStageMask |= depthStages;
+            dependency.DstAccessMask |= AccessFlags.DepthStencilAttachmentReadBit | AccessFlags.DepthStencilAttachmentWriteBit;
+        }
+
+        return dependency;
+    }
+
     public static void TransitionImageLayout(
         VkApi vk,
         CommandBuffer cb,
