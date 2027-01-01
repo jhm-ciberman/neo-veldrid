@@ -85,7 +85,7 @@ internal unsafe class VkTexture : Texture
             imageCI.Extent.Width = Width;
             imageCI.Extent.Height = Height;
             imageCI.Extent.Depth = Depth;
-            imageCI.InitialLayout = ImageLayout.Preinitialized;
+            imageCI.InitialLayout = ImageLayout.Undefined;
             imageCI.Usage = VkFormats.VdToVkTextureUsage(Usage);
             imageCI.Tiling = isStaging ? ImageTiling.Linear : ImageTiling.Optimal;
             imageCI.Format = VkFormat;
@@ -137,7 +137,7 @@ internal unsafe class VkTexture : Texture
             _imageLayouts = new ImageLayout[subresourceCount];
             for (int i = 0; i < _imageLayouts.Length; i++)
             {
-                _imageLayouts[i] = ImageLayout.Preinitialized;
+                _imageLayouts[i] = ImageLayout.Undefined;
             }
         }
         else // isStaging
