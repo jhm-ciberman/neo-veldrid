@@ -61,8 +61,6 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
     private const int SharedCommandPoolCount = 4;
     private Stack<SharedCommandPool> _sharedGraphicsCommandPools = new Stack<SharedCommandPool>();
     private VkDescriptorPoolManager _descriptorPoolManager;
-    private bool _standardValidationSupported;
-    private bool _khronosValidationSupported;
     private bool _standardClipYDirection;
     private vkGetBufferMemoryRequirements2_t _getBufferMemoryRequirements2;
     private vkGetImageMemoryRequirements2_t _getImageMemoryRequirements2;
@@ -584,12 +582,10 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
             }
             if (availableInstanceLayers.Contains(CommonStrings.StandardValidationLayerName))
             {
-                _standardValidationSupported = true;
                 instanceLayers[instanceLayerCount++] = CommonStrings.StandardValidationLayerName;
             }
             if (availableInstanceLayers.Contains(CommonStrings.KhronosValidationLayerName))
             {
-                _khronosValidationSupported = true;
                 instanceLayers[instanceLayerCount++] = CommonStrings.KhronosValidationLayerName;
             }
         }
@@ -860,19 +856,6 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
         deviceCreateInfo.PQueueCreateInfos = queueCreateInfos;
 
         deviceCreateInfo.PEnabledFeatures = &deviceFeatures;
-
-        IntPtr* layerNames = stackalloc IntPtr[2];
-        uint layerNameCount = 0;
-        if (_standardValidationSupported)
-        {
-            layerNames[layerNameCount++] = CommonStrings.StandardValidationLayerName;
-        }
-        if (_khronosValidationSupported)
-        {
-            layerNames[layerNameCount++] = CommonStrings.KhronosValidationLayerName;
-        }
-        deviceCreateInfo.EnabledLayerCount = layerNameCount;
-        deviceCreateInfo.PpEnabledLayerNames = (byte**)layerNames;
 
         fixed (IntPtr* activeExtensionsPtr = activeExtensions)
         {
