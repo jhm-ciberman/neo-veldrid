@@ -35,7 +35,7 @@ ResourceFactory factory = _graphicsDevice.ResourceFactory;
 
 ### Vertex and Index Buffers
 
-Next, let's create an array to store our vertex data. For this demo, we just need simple vertices containing a normalized position, and a color. Let's define a structure which will represent each vertex. Place this structure definition after the `Program` class:
+Next, let's create an array to store our vertex data. For this demo, we just need simple vertices containing a normalized position, and a color. Let's define a structure which will represent each vertex. Place this structure definition after the `Program` class, and add a `using` statement for `System.Numerics`, which contains `Vector2`:
 
 ```C#
 struct VertexPositionColor
@@ -143,7 +143,7 @@ ShaderDescription fragmentShaderDesc = new ShaderDescription(
 _shaders = factory.CreateFromSpirv(vertexShaderDesc, fragmentShaderDesc);
 ```
 
-`CreateFromSpirv` is an extension method defined in the `NeoVeldrid.SPIRV` namespace, so make sure there is a `using` statement at the top of your file for that namespace.
+`CreateFromSpirv` is an extension method defined in the `NeoVeldrid.SPIRV` namespace, so make sure there are `using` statements at the top of your file for `NeoVeldrid.SPIRV` and for `System.Text`, which contains `Encoding`.
 
 ### Pipeline
 
@@ -278,7 +278,12 @@ void main()
             };
             Sdl2Window window = NeoVeldridStartup.CreateWindow(ref windowCI);
 
-            _graphicsDevice = NeoVeldridStartup.CreateGraphicsDevice(window);
+            GraphicsDeviceOptions options = new GraphicsDeviceOptions
+            {
+                PreferStandardClipSpaceYDirection = true,
+                PreferDepthRangeZeroToOne = true
+            };
+            _graphicsDevice = NeoVeldridStartup.CreateGraphicsDevice(window, options);
 
             CreateResources();
 
