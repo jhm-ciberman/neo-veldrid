@@ -9,17 +9,17 @@ namespace SampleBase;
 
 public class NeoVeldridStartupWindow : ApplicationWindow
 {
-    private Sdl2Window _window;
-    private GraphicsDevice _gd;
-    private DisposeCollectorResourceFactory _factory;
+    private Sdl2Window? _window;
+    private GraphicsDevice? _gd;
+    private DisposeCollectorResourceFactory? _factory;
     private bool _windowResized = true;
     private readonly WindowCreateInfo _wci;
 
-    public event Action<float> Rendering;
-    public event Action<GraphicsDevice, ResourceFactory, Swapchain> GraphicsDeviceCreated;
-    public event Action GraphicsDeviceDestroyed;
-    public event Action Resized;
-    public event Action<KeyEvent> KeyPressed;
+    public event Action<float>? Rendering;
+    public event Action<GraphicsDevice, ResourceFactory, Swapchain>? GraphicsDeviceCreated;
+    public event Action? GraphicsDeviceDestroyed;
+    public event Action? Resized;
+    public event Action<KeyEvent>? KeyPressed;
 
     public uint Width => (uint)(_window?.Width ?? _wci.WindowWidth);
     public uint Height => (uint)(_window?.Height ?? _wci.WindowHeight);
@@ -56,7 +56,7 @@ public class NeoVeldridStartupWindow : ApplicationWindow
         _window.KeyDown += OnKeyDown;
         _window.Title = $"{_window.Title} ({_gd.BackendType})";
         _factory = new DisposeCollectorResourceFactory(_gd.ResourceFactory);
-        GraphicsDeviceCreated?.Invoke(_gd, _factory, _gd.MainSwapchain);
+        GraphicsDeviceCreated?.Invoke(_gd, _factory, _gd.MainSwapchain!);
 
         Stopwatch sw = Stopwatch.StartNew();
         double previousElapsed = sw.Elapsed.TotalSeconds;

@@ -62,15 +62,15 @@ public static class TestUtils
 
 public abstract class GraphicsDeviceTestBase<T> : IDisposable where T : GraphicsDeviceCreator
 {
-    private readonly Sdl2Window _window;
+    private readonly Sdl2Window? _window;
     private readonly GraphicsDevice _gd;
     private readonly DisposeCollectorResourceFactory _factory;
-    private readonly RenderDoc _renderDoc;
+    private readonly RenderDoc? _renderDoc;
 
     public GraphicsDevice GD => _gd;
     public ResourceFactory RF => _factory;
-    public Sdl2Window Window => _window;
-    public RenderDoc RenderDoc => _renderDoc;
+    public Sdl2Window? Window => _window;
+    public RenderDoc? RenderDoc => _renderDoc;
 
     public GraphicsDeviceTestBase()
     {
@@ -148,12 +148,12 @@ public abstract class GraphicsDeviceTestBase<T> : IDisposable where T : Graphics
 
 public interface GraphicsDeviceCreator
 {
-    void CreateGraphicsDevice(out Sdl2Window window, out GraphicsDevice gd);
+    void CreateGraphicsDevice(out Sdl2Window? window, out GraphicsDevice gd);
 }
 
 public class VulkanDeviceCreator : GraphicsDeviceCreator
 {
-    public void CreateGraphicsDevice(out Sdl2Window window, out GraphicsDevice gd)
+    public void CreateGraphicsDevice(out Sdl2Window? window, out GraphicsDevice gd)
     {
         window = null;
         gd = TestUtils.CreateVulkanDevice();
@@ -162,7 +162,7 @@ public class VulkanDeviceCreator : GraphicsDeviceCreator
 
 public class VulkanDeviceCreatorWithMainSwapchain : GraphicsDeviceCreator
 {
-    public void CreateGraphicsDevice(out Sdl2Window window, out GraphicsDevice gd)
+    public void CreateGraphicsDevice(out Sdl2Window? window, out GraphicsDevice gd)
     {
         TestUtils.CreateVulkanDeviceWithSwapchain(out window, out gd);
     }
@@ -171,7 +171,7 @@ public class VulkanDeviceCreatorWithMainSwapchain : GraphicsDeviceCreator
 #if TEST_D3D11
 public class D3D11DeviceCreator : GraphicsDeviceCreator
 {
-    public void CreateGraphicsDevice(out Sdl2Window window, out GraphicsDevice gd)
+    public void CreateGraphicsDevice(out Sdl2Window? window, out GraphicsDevice gd)
     {
         window = null;
         gd = TestUtils.CreateD3D11Device();
@@ -180,7 +180,7 @@ public class D3D11DeviceCreator : GraphicsDeviceCreator
 
 public class D3D11DeviceCreatorWithMainSwapchain : GraphicsDeviceCreator
 {
-    public void CreateGraphicsDevice(out Sdl2Window window, out GraphicsDevice gd)
+    public void CreateGraphicsDevice(out Sdl2Window? window, out GraphicsDevice gd)
     {
         TestUtils.CreateD3D11DeviceWithSwapchain(out window, out gd);
     }
@@ -189,7 +189,7 @@ public class D3D11DeviceCreatorWithMainSwapchain : GraphicsDeviceCreator
 
 public class OpenGLDeviceCreator : GraphicsDeviceCreator
 {
-    public void CreateGraphicsDevice(out Sdl2Window window, out GraphicsDevice gd)
+    public void CreateGraphicsDevice(out Sdl2Window? window, out GraphicsDevice gd)
     {
         TestUtils.CreateOpenGLDevice(out window, out gd);
     }
@@ -197,7 +197,7 @@ public class OpenGLDeviceCreator : GraphicsDeviceCreator
 
 public class OpenGLESDeviceCreator : GraphicsDeviceCreator
 {
-    public void CreateGraphicsDevice(out Sdl2Window window, out GraphicsDevice gd)
+    public void CreateGraphicsDevice(out Sdl2Window? window, out GraphicsDevice gd)
     {
         TestUtils.CreateOpenGLESDevice(out window, out gd);
     }

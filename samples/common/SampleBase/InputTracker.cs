@@ -13,7 +13,7 @@ public static class InputTracker
     private static HashSet<MouseButton> _newMouseButtonsThisFrame = new HashSet<MouseButton>();
 
     public static Vector2 MousePosition;
-    public static InputSnapshot FrameSnapshot { get; private set; }
+    public static InputSnapshot FrameSnapshot { get; private set; } = null!;
 
     public static bool GetKey(Key key)
     {

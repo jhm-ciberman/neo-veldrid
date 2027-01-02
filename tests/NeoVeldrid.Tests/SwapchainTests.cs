@@ -48,7 +48,7 @@ public abstract class MainSwapchainTests<T> : GraphicsDeviceTestBase<T> where T 
     [Fact]
     public void Textures_Properties_Correct()
     {
-        Texture colorTarget = GD.MainSwapchain.Framebuffer.ColorTargets[0].Target;
+        Texture colorTarget = GD.MainSwapchain!.Framebuffer.ColorTargets[0].Target;
         Assert.Equal(TextureType.Texture2D, colorTarget.Type);
         Assert.InRange(colorTarget.Width, 1u, uint.MaxValue);
         Assert.InRange(colorTarget.Height, 1u, uint.MaxValue);
@@ -58,7 +58,7 @@ public abstract class MainSwapchainTests<T> : GraphicsDeviceTestBase<T> where T 
         Assert.Equal(TextureUsage.RenderTarget, colorTarget.Usage);
         Assert.Equal(TextureSampleCount.Count1, colorTarget.SampleCount);
 
-        Texture depthTarget = GD.MainSwapchain.Framebuffer.DepthTarget.Value.Target;
+        Texture depthTarget = GD.MainSwapchain!.Framebuffer.DepthTarget!.Value.Target;
         Assert.Equal(TextureType.Texture2D, depthTarget.Type);
         Assert.Equal(colorTarget.Width, depthTarget.Width);
         Assert.Equal(colorTarget.Height, depthTarget.Height);
@@ -77,7 +77,7 @@ public abstract class MainSwapchainTests<T> : GraphicsDeviceTestBase<T> where T 
 
         MainThread.Invoke(() =>
         {
-            Window.Width = 300;
+            Window!.Width = 300;
             Window.Height = 260;
             Window.PumpEvents();
         });
@@ -94,14 +94,14 @@ public abstract class MainSwapchainTests<T> : GraphicsDeviceTestBase<T> where T 
         CommandList cl = RF.CreateCommandList();
         MainThread.Invoke(() =>
         {
-            Window.WindowState = WindowState.Normal;
+            Window!.WindowState = WindowState.Normal;
             Window.PumpEvents();
         });
         RenderFrames(cl, 2);
 
         MainThread.Invoke(() =>
         {
-            Window.WindowState = WindowState.Minimized;
+            Window!.WindowState = WindowState.Minimized;
             Window.PumpEvents();
         });
 
@@ -119,7 +119,7 @@ public abstract class MainSwapchainTests<T> : GraphicsDeviceTestBase<T> where T 
 
         MainThread.Invoke(() =>
         {
-            Window.Width = 300;
+            Window!.Width = 300;
             Window.Height = 260;
             Window.PumpEvents();
         });
@@ -127,7 +127,7 @@ public abstract class MainSwapchainTests<T> : GraphicsDeviceTestBase<T> where T 
         RenderFrames(cl, 3);
         GD.WaitForIdle();
 
-        Framebuffer framebuffer = GD.MainSwapchain.Framebuffer;
+        Framebuffer framebuffer = GD.MainSwapchain!.Framebuffer;
         Texture colorTarget = framebuffer.ColorTargets[0].Target;
         Assert.Equal(colorTarget.Width, framebuffer.Width);
         Assert.Equal(colorTarget.Height, framebuffer.Height);
@@ -138,7 +138,7 @@ public abstract class MainSwapchainTests<T> : GraphicsDeviceTestBase<T> where T 
         for (int i = 0; i < count; i++)
         {
             cl.Begin();
-            cl.SetFramebuffer(GD.MainSwapchain.Framebuffer);
+            cl.SetFramebuffer(GD.MainSwapchain!.Framebuffer);
             cl.ClearColorTarget(0, RgbaFloat.Red);
             cl.End();
             GD.SubmitCommands(cl);

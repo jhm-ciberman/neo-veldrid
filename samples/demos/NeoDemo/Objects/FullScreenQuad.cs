@@ -6,10 +6,10 @@ namespace NeoVeldrid.NeoDemo.Objects;
 
 internal class FullScreenQuad : Renderable
 {
-    private DisposeCollector _disposeCollector;
-    private Pipeline _pipeline;
-    private DeviceBuffer _ib;
-    private DeviceBuffer _vb;
+    private DisposeCollector _disposeCollector = null!;
+    private Pipeline _pipeline = null!;
+    private DeviceBuffer _ib = null!;
+    private DeviceBuffer _vb = null!;
 
     public bool UseMultipleRenderTargets { get; set; }
 
@@ -41,7 +41,7 @@ internal class FullScreenQuad : Renderable
                 new[] { vs, fs },
                 ShaderHelper.GetSpecializations(gd)),
             new ResourceLayout[] { resourceLayout },
-            gd.SwapchainFramebuffer.OutputDescription);
+            gd.SwapchainFramebuffer!.OutputDescription);
         _pipeline = factory.CreateGraphicsPipeline(ref pd);
 
         float[] verts = Util.GetFullScreenQuadVerts(gd);

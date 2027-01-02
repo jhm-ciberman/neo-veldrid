@@ -10,21 +10,21 @@ namespace ComputeTexture;
 
 public class ComputeTexture : SampleApplication
 {
-    private DeviceBuffer _screenSizeBuffer;
-    private DeviceBuffer _shiftBuffer;
-    private DeviceBuffer _vertexBuffer;
-    private DeviceBuffer _indexBuffer;
-    private Shader _computeShader;
-    private ResourceLayout _computeLayout;
-    private Pipeline _computePipeline;
-    private ResourceSet _computeResourceSet;
-    private Pipeline _graphicsPipeline;
-    private ResourceSet _graphicsResourceSet;
-    private CommandList _cl;
+    private DeviceBuffer _screenSizeBuffer = null!;
+    private DeviceBuffer _shiftBuffer = null!;
+    private DeviceBuffer _vertexBuffer = null!;
+    private DeviceBuffer _indexBuffer = null!;
+    private Shader _computeShader = null!;
+    private ResourceLayout _computeLayout = null!;
+    private Pipeline _computePipeline = null!;
+    private ResourceSet _computeResourceSet = null!;
+    private Pipeline _graphicsPipeline = null!;
+    private ResourceSet _graphicsResourceSet = null!;
+    private CommandList _cl = null!;
 
-    private Texture _computeTargetTexture;
-    private TextureView _computeTargetTextureView;
-    private ResourceLayout _graphicsLayout;
+    private Texture? _computeTargetTexture;
+    private TextureView? _computeTargetTextureView;
+    private ResourceLayout _graphicsLayout = null!;
     private float _ticks;
     private uint _computeTexSize = 512;
 

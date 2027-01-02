@@ -14,21 +14,21 @@ public sealed class FontRenderer : IFontStashRenderer, IDisposable
     private readonly GraphicsDevice _graphicsDevice;
     private readonly FontTextureManager _textureManager;
 
-    private Pipeline _pipeline;
-    private CommandList _commandList;
+    private Pipeline _pipeline = null!;
+    private CommandList _commandList = null!;
 
-    private DeviceBuffer _vertexBuffer;
-    private DeviceBuffer _indexBuffer;
+    private DeviceBuffer _vertexBuffer = null!;
+    private DeviceBuffer _indexBuffer = null!;
 
-    private DeviceBuffer _projectionMatrixBuffer;
-    private ResourceLayout _projectionLayout;
-    private ResourceSet _projectionSet;
+    private DeviceBuffer _projectionMatrixBuffer = null!;
+    private ResourceLayout _projectionLayout = null!;
+    private ResourceSet _projectionSet = null!;
     private Matrix4x4 _projectionMatrix;
 
-    private ResourceLayout _textureLayout;
+    private ResourceLayout _textureLayout = null!;
     private readonly Dictionary<Texture, ResourceSet> _textureSets = new();
-    private Texture _currentTexture;
-    private ResourceSet _currentTextureSet;
+    private Texture? _currentTexture;
+    private ResourceSet _currentTextureSet = null!;
 
     private VertexPositionTextureColor[] _vertices = new VertexPositionTextureColor[2048];
     private ushort[] _indices = new ushort[3072];
@@ -162,7 +162,7 @@ public sealed class FontRenderer : IFontStashRenderer, IDisposable
                         VertexElementSemantic.TextureCoordinate,
                         VertexElementFormat.Float4))
             }, shaders),
-            Outputs = _graphicsDevice.SwapchainFramebuffer.OutputDescription,
+            Outputs = _graphicsDevice.SwapchainFramebuffer!.OutputDescription,
         };
 
         _pipeline = _graphicsDevice.ResourceFactory.CreateGraphicsPipeline(pipelineDesc);
@@ -227,7 +227,7 @@ public sealed class FontRenderer : IFontStashRenderer, IDisposable
 
     private ResourceSet GetTextureResourceSet(Texture texture)
     {
-        if (!_textureSets.TryGetValue(texture, out ResourceSet textureSet))
+        if (!_textureSets.TryGetValue(texture, out ResourceSet? textureSet))
         {
             textureSet = _graphicsDevice.ResourceFactory.CreateResourceSet(
                 new ResourceSetDescription(

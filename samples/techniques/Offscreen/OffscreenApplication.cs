@@ -15,27 +15,27 @@ public class OffscreenApplication : SampleApplication
     private const uint OffscreenWidth = 1024;
     private const uint OffscreenHeight = 1024;
 
-    private CommandList _cl;
-    private Framebuffer _offscreenFB;
-    private Pipeline _offscreenPipeline;
-    private Model _dragonModel;
-    private Model _planeModel;
-    private Texture _colorMap;
-    private TextureView _colorView;
-    private Texture _offscreenColor;
-    private TextureView _offscreenView;
+    private CommandList _cl = null!;
+    private Framebuffer _offscreenFB = null!;
+    private Pipeline _offscreenPipeline = null!;
+    private Model _dragonModel = null!;
+    private Model _planeModel = null!;
+    private Texture _colorMap = null!;
+    private TextureView _colorView = null!;
+    private Texture _offscreenColor = null!;
+    private TextureView _offscreenView = null!;
     private VertexLayoutDescription _vertexLayout;
-    private Pipeline _dragonPipeline;
-    private Pipeline _mirrorPipeline;
+    private Pipeline _dragonPipeline = null!;
+    private Pipeline _mirrorPipeline = null!;
     private Vector3 _dragonPos = new Vector3(0, 1.5f, 0);
     private Vector3 _dragonRotation = new Vector3(0, 0, 0);
 
-    private DeviceBuffer _uniformBuffers_vsShared;
-    private DeviceBuffer _uniformBuffers_vsMirror;
-    private DeviceBuffer _uniformBuffers_vsOffScreen;
-    private ResourceSet _offscreenResourceSet;
-    private ResourceSet _dragonResourceSet;
-    private ResourceSet _mirrorResourceSet;
+    private DeviceBuffer _uniformBuffers_vsShared = null!;
+    private DeviceBuffer _uniformBuffers_vsMirror = null!;
+    private DeviceBuffer _uniformBuffers_vsOffScreen = null!;
+    private ResourceSet _offscreenResourceSet = null!;
+    private ResourceSet _dragonResourceSet = null!;
+    private ResourceSet _mirrorResourceSet = null!;
 
     public OffscreenApplication(ApplicationWindow window) : base(window)
     {
@@ -109,7 +109,7 @@ public class OffscreenApplication : SampleApplication
             _offscreenFB.OutputDescription);
         _offscreenPipeline = factory.CreateGraphicsPipeline(pd);
 
-        pd.Outputs = GraphicsDevice.SwapchainFramebuffer.OutputDescription;
+        pd.Outputs = MainSwapchain.Framebuffer.OutputDescription;
         pd.RasterizerState = RasterizerStateDescription.Default;
         _dragonPipeline = factory.CreateGraphicsPipeline(pd);
 
@@ -133,7 +133,7 @@ public class OffscreenApplication : SampleApplication
             PrimitiveTopology.TriangleList,
             mirrorShaders,
             mirrorLayout,
-            GraphicsDevice.SwapchainFramebuffer.OutputDescription);
+            MainSwapchain.Framebuffer.OutputDescription);
         _mirrorPipeline = factory.CreateGraphicsPipeline(ref mirrorPD);
 
         _uniformBuffers_vsShared = factory.CreateBuffer(new BufferDescription(208, BufferUsage.UniformBuffer | BufferUsage.Dynamic));
@@ -191,7 +191,7 @@ public class OffscreenApplication : SampleApplication
 
     private void DrawMain()
     {
-        _cl.SetFramebuffer(GraphicsDevice.SwapchainFramebuffer);
+        _cl.SetFramebuffer(MainSwapchain.Framebuffer);
         _cl.SetFullViewports();
         _cl.ClearColorTarget(0, RgbaFloat.Black);
         _cl.ClearDepthStencil(1f);

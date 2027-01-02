@@ -83,7 +83,7 @@ namespace GettingStarted
 {
     class Program
     {
-        private static GraphicsDevice _graphicsDevice;
+        private static GraphicsDevice _graphicsDevice = null!;
 
         static void Main()
         {

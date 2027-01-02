@@ -5,10 +5,10 @@ namespace NeoVeldrid.NeoDemo.Objects;
 
 internal class ScreenDuplicator : Renderable
 {
-    private DisposeCollector _disposeCollector;
-    private Pipeline _pipeline;
-    private DeviceBuffer _ib;
-    private DeviceBuffer _vb;
+    private DisposeCollector _disposeCollector = null!;
+    private Pipeline _pipeline = null!;
+    private DeviceBuffer _ib = null!;
+    private DeviceBuffer _vb = null!;
 
     public override void CreateDeviceObjects(GraphicsDevice gd, CommandList cl, SceneContext sc)
     {

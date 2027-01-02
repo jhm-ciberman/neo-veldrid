@@ -16,11 +16,11 @@ public class Skybox : Renderable
     private readonly Image<Rgba32> _bottom;
 
     // Context objects
-    private DeviceBuffer _vb;
-    private DeviceBuffer _ib;
-    private Pipeline _pipeline;
-    private Pipeline _reflectionPipeline;
-    private ResourceSet _resourceSet;
+    private DeviceBuffer _vb = null!;
+    private DeviceBuffer _ib = null!;
+    private Pipeline _pipeline = null!;
+    private Pipeline _reflectionPipeline = null!;
+    private ResourceSet _resourceSet = null!;
     private readonly DisposeCollector _disposeCollector = new DisposeCollector();
 
     public Skybox(
@@ -170,5 +170,5 @@ public class Skybox : Renderable
         16,17,18, 16,18,19,
         20,21,22, 20,22,23,
     };
-    private ResourceLayout _layout;
+    private ResourceLayout _layout = null!;
 }

@@ -7,8 +7,8 @@ public class MaterialPropsAndBuffer
     private MaterialProperties _properties;
     private bool _newProperties;
 
-    public string Name { get; set; }
-    public DeviceBuffer UniformBuffer { get; private set; }
+    public string? Name { get; set; }
+    public DeviceBuffer UniformBuffer { get; private set; } = null!;
 
     public MaterialProperties Properties
     {

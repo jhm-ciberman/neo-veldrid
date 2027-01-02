@@ -8,9 +8,9 @@ namespace AssetPrimitives;
 
 public class ProcessedModel
 {
-    public ProcessedMeshPart[] MeshParts { get; set; }
-    public ProcessedNodeSet Nodes { get; set; }
-    public ProcessedAnimation[] Animations { get; set; }
+    public required ProcessedMeshPart[] MeshParts { get; set; }
+    public ProcessedNodeSet? Nodes { get; set; }
+    public ProcessedAnimation[]? Animations { get; set; }
 }
 
 public class ProcessedMeshPart

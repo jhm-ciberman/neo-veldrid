@@ -21,7 +21,7 @@ public abstract partial class BufferTestBase<T> where T : GraphicsDeviceCreator
     {
         const int uploadsPerThread = 3000;
         int threadCount = Math.Max(4, Environment.ProcessorCount);
-        Exception error = null;
+        Exception? error = null;
         byte[] data = new byte[64];
 
         Thread[] threads = new Thread[threadCount];

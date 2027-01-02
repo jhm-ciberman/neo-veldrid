@@ -12,7 +12,7 @@ public static class BackendHelper
 {
     public static GraphicsBackend GetPreferredBackend()
     {
-        string envBackend = Environment.GetEnvironmentVariable("NEOVELDRID_BACKEND");
+        string? envBackend = Environment.GetEnvironmentVariable("NEOVELDRID_BACKEND");
         if (!string.IsNullOrEmpty(envBackend))
         {
             return envBackend.ToLowerInvariant() switch

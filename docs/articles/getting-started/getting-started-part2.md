@@ -9,11 +9,11 @@ uid: getting-started-part2
 It's time to create some NeoVeldrid objects which we will need to render our multi-colored quad. Let's set up some fields in our Program class.
 
 ```C#
-private static CommandList _commandList;
-private static DeviceBuffer _vertexBuffer;
-private static DeviceBuffer _indexBuffer;
-private static Shader[] _shaders;
-private static Pipeline _pipeline;
+private static CommandList _commandList = null!;
+private static DeviceBuffer _vertexBuffer = null!;
+private static DeviceBuffer _indexBuffer = null!;
+private static Shader[] _shaders = null!;
+private static Pipeline _pipeline = null!;
 ```
 
 Before our application's main `while` loop, let's call a new method, called `CreateResources`.
@@ -197,7 +197,7 @@ pipelineDescription.ShaderSet = new ShaderSetDescription(
 We're passing in our previously-created shader stages and vertex layout here. This controls which shaders are used for rendering when the Pipeline is active.
 
 ```C#
-pipelineDescription.Outputs = _graphicsDevice.SwapchainFramebuffer.OutputDescription;
+pipelineDescription.Outputs = _graphicsDevice.SwapchainFramebuffer!.OutputDescription;
 ```
 
 Every `Pipeline` in NeoVeldrid needs to know how many outputs it has, and what the format of each is. Since we are going to be rendering directly to the application's swapchain, we will use the swapchain's [OutputDescription](xref:NeoVeldrid.Framebuffer#NeoVeldrid_Framebuffer_OutputDescription).
@@ -234,12 +234,12 @@ namespace GettingStarted
 {
     class Program
     {
-        private static GraphicsDevice _graphicsDevice;
-        private static CommandList _commandList;
-        private static DeviceBuffer _vertexBuffer;
-        private static DeviceBuffer _indexBuffer;
-        private static Shader[] _shaders;
-        private static Pipeline _pipeline;
+        private static GraphicsDevice _graphicsDevice = null!;
+        private static CommandList _commandList = null!;
+        private static DeviceBuffer _vertexBuffer = null!;
+        private static DeviceBuffer _indexBuffer = null!;
+        private static Shader[] _shaders = null!;
+        private static Pipeline _pipeline = null!;
 
         private const string VertexCode = @"
 #version 450
@@ -350,7 +350,7 @@ void main()
                 vertexLayouts: new VertexLayoutDescription[] { vertexLayout },
                 shaders: _shaders);
 
-            pipelineDescription.Outputs = _graphicsDevice.SwapchainFramebuffer.OutputDescription;
+            pipelineDescription.Outputs = _graphicsDevice.SwapchainFramebuffer!.OutputDescription;
             _pipeline = factory.CreateGraphicsPipeline(pipelineDescription);
 
             _commandList = factory.CreateCommandList();

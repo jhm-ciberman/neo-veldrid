@@ -16,34 +16,34 @@ namespace Instancing;
 
 public class InstancingApplication : SampleApplication
 {
-    private CommandList _commandList;
+    private CommandList _commandList = null!;
 
     // Shared resources
-    private ResourceSet _sharedResourceSet;
-    private DeviceBuffer _cameraProjViewBuffer;
-    private DeviceBuffer _lightInfoBuffer;
+    private ResourceSet _sharedResourceSet = null!;
+    private DeviceBuffer _cameraProjViewBuffer = null!;
+    private DeviceBuffer _lightInfoBuffer = null!;
 
     // Resources for instanced rocks
-    private Pipeline _instancePipeline;
+    private Pipeline _instancePipeline = null!;
     private uint _instanceCount;
-    private DeviceBuffer _instanceVB;
-    private ResourceSet _instanceTextureSet;
+    private DeviceBuffer _instanceVB = null!;
+    private ResourceSet _instanceTextureSet = null!;
     private ModelResources _rockModel;
 
     // Resources for central planet
-    private Pipeline _planetPipeline;
-    private ResourceSet _planetTextureSet;
+    private Pipeline _planetPipeline = null!;
+    private ResourceSet _planetTextureSet = null!;
     private ModelResources _planetModel;
 
     // Resources for the background starfield
-    private Pipeline _starfieldPipeline;
-    private DeviceBuffer _viewInfoBuffer;
-    private ResourceSet _viewInfoSet;
+    private Pipeline _starfieldPipeline = null!;
+    private DeviceBuffer _viewInfoBuffer = null!;
+    private ResourceSet _viewInfoSet = null!;
 
     // Dynamic data
     private Vector3 _lightDir;
     private bool _lightFromCamera = false; // Press F1 to switch where the directional light originates
-    private DeviceBuffer _rotationInfoBuffer; // Contains the local and global rotation values.
+    private DeviceBuffer _rotationInfoBuffer = null!; // Contains the local and global rotation values.
     private float _localRotation = 0f; // Causes individual rocks to rotate around their centers
     private float _globalRotation = 0f; // Causes rocks to rotate around the global origin (where the planet is)
 

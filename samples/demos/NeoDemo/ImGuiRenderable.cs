@@ -7,7 +7,7 @@ namespace NeoVeldrid.NeoDemo;
 
 public class ImGuiRenderable : Renderable, IUpdateable
 {
-    private ImGuiRenderer _imguiRenderer;
+    private ImGuiRenderer _imguiRenderer = null!;
     private int _width;
     private int _height;
 

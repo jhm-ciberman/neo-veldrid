@@ -141,7 +141,7 @@ public abstract class SwapchainFramebufferTests<T> : GraphicsDeviceTestBase<T> w
     {
         CommandList cl = RF.CreateCommandList();
         cl.Begin();
-        cl.SetFramebuffer(GD.SwapchainFramebuffer);
+        cl.SetFramebuffer(GD.SwapchainFramebuffer!);
         cl.ClearColorTarget(0, RgbaFloat.Red);
         cl.ClearDepthStencil(1f);
         cl.End();

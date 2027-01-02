@@ -16,7 +16,7 @@ public static class MainThread
 {
     private static readonly BlockingCollection<Action> _work = new BlockingCollection<Action>();
 
-    private static Thread _pumpThread;
+    private static Thread? _pumpThread;
 
     /// <summary>
     /// Runs queued work on the calling thread until <paramref name="until"/> is cancelled.
@@ -50,14 +50,14 @@ public static class MainThread
     /// <returns>The result of <paramref name="func"/>.</returns>
     public static T Invoke<T>(Func<T> func)
     {
-        Thread pump = _pumpThread;
+        Thread? pump = _pumpThread;
         if (pump == null || pump == Thread.CurrentThread)
         {
             return func();
         }
 
-        T result = default;
-        Exception error = null;
+        T? result = default;
+        Exception? error = null;
 
         using (ManualResetEventSlim done = new ManualResetEventSlim(false))
         {
@@ -85,7 +85,7 @@ public static class MainThread
             ExceptionDispatchInfo.Capture(error).Throw();
         }
 
-        return result;
+        return result!;
     }
 
     /// <summary>
@@ -94,7 +94,7 @@ public static class MainThread
     /// <param name="action">The work to run.</param>
     public static void Invoke(Action action)
     {
-        Invoke<object>(() =>
+        Invoke<object?>(() =>
         {
             action();
             return null;

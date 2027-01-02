@@ -29,7 +29,7 @@ public abstract class DeviceDisposalRegressionTests<T> where T : GraphicsDeviceC
         // runner waits on, leaving nothing to time out.
         return Task.Run(() =>
         {
-            Activator.CreateInstance<T>().CreateGraphicsDevice(out Sdl2Window window, out GraphicsDevice gd);
+            Activator.CreateInstance<T>().CreateGraphicsDevice(out Sdl2Window? window, out GraphicsDevice gd);
             Assert.False(gd.IsDisposed);
             gd.Dispose();
             gd.Dispose();

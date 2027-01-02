@@ -13,16 +13,16 @@ public class ComputeParticles : SampleApplication
 {
     public const int ParticleCount = 1024;
 
-    private DeviceBuffer _particleBuffer;
-    private DeviceBuffer _screenSizeBuffer;
-    private Shader _computeShader;
-    private Pipeline _computePipeline;
-    private Pipeline _graphicsPipeline;
-    private ResourceSet _graphicsParticleResourceSet;
-    private CommandList _cl;
-    private ResourceSet _screenSizeResourceSet;
-    private ResourceSet _computeScreenSizeResourceSet;
-    private ResourceSet _computeResourceSet;
+    private DeviceBuffer _particleBuffer = null!;
+    private DeviceBuffer _screenSizeBuffer = null!;
+    private Shader _computeShader = null!;
+    private Pipeline _computePipeline = null!;
+    private Pipeline _graphicsPipeline = null!;
+    private ResourceSet _graphicsParticleResourceSet = null!;
+    private CommandList _cl = null!;
+    private ResourceSet _screenSizeResourceSet = null!;
+    private ResourceSet _computeScreenSizeResourceSet = null!;
+    private ResourceSet _computeResourceSet = null!;
     private bool _initialized;
 
     public ComputeParticles(ApplicationWindow window) : base(window)

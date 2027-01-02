@@ -14,10 +14,10 @@ namespace SampleBase;
 public class KtxFile
 {
     public KtxHeader Header { get; }
-    public KtxKeyValuePair[] KeyValuePairs { get; }
+    public KtxKeyValuePair[]? KeyValuePairs { get; }
     public KtxMipmapLevel[] Mipmaps { get; }
 
-    public KtxFile(KtxHeader header, KtxKeyValuePair[] keyValuePairs, KtxMipmapLevel[] mipmaps)
+    public KtxFile(KtxHeader header, KtxKeyValuePair[]? keyValuePairs, KtxMipmapLevel[] mipmaps)
     {
         Header = header;
         KeyValuePairs = keyValuePairs;
@@ -38,7 +38,7 @@ public class KtxFile
         {
             KtxHeader header = ReadStruct<KtxHeader>(br);
 
-            KtxKeyValuePair[] kvps = null;
+            KtxKeyValuePair[]? kvps = null;
             if (readKeyValuePairs)
             {
                 int keyValuePairBytesRead = 0;

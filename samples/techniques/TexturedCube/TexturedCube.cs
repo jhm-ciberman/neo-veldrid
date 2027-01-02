@@ -13,17 +13,17 @@ public class TexturedCube : SampleApplication
 
     private readonly VertexPositionTexture[] _vertices;
     private readonly ushort[] _indices;
-    private DeviceBuffer _projectionBuffer;
-    private DeviceBuffer _viewBuffer;
-    private DeviceBuffer _worldBuffer;
-    private DeviceBuffer _vertexBuffer;
-    private DeviceBuffer _indexBuffer;
-    private CommandList _cl;
-    private Texture _surfaceTexture;
-    private TextureView _surfaceTextureView;
-    private Pipeline _pipeline;
-    private ResourceSet _projViewSet;
-    private ResourceSet _worldTextureSet;
+    private DeviceBuffer _projectionBuffer = null!;
+    private DeviceBuffer _viewBuffer = null!;
+    private DeviceBuffer _worldBuffer = null!;
+    private DeviceBuffer _vertexBuffer = null!;
+    private DeviceBuffer _indexBuffer = null!;
+    private CommandList _cl = null!;
+    private Texture _surfaceTexture = null!;
+    private TextureView _surfaceTextureView = null!;
+    private Pipeline _pipeline = null!;
+    private ResourceSet _projViewSet = null!;
+    private ResourceSet _worldTextureSet = null!;
     private float _ticks;
 
     public TexturedCube(ApplicationWindow window) : base(window)
