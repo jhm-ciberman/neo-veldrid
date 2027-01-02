@@ -8,7 +8,7 @@ namespace NeoVeldrid.D3D11;
 internal static unsafe class D3D11Util
 {
     /// <summary>Sets the debug name on a D3D11 device child via SetPrivateData.</summary>
-    internal static void SetDebugName(ID3D11DeviceChild* deviceChild, string name)
+    internal static void SetDebugName(ID3D11DeviceChild* deviceChild, string? name)
     {
         if (deviceChild == null) return;
 

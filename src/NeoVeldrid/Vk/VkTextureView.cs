@@ -8,7 +8,7 @@ internal unsafe class VkTextureView : TextureView
     private readonly VkGraphicsDevice _gd;
     private readonly ImageView _imageView;
     private bool _destroyed;
-    private string _name;
+    private string? _name;
 
     public ImageView ImageView => _imageView;
 
@@ -76,7 +76,7 @@ internal unsafe class VkTextureView : TextureView
         RefCount = new ResourceRefCount(DisposeCore);
     }
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set

@@ -14,7 +14,7 @@ internal unsafe class VkPipeline : Pipeline
     private readonly PipelineLayout _pipelineLayout;
     private readonly RenderPass _renderPass;
     private bool _destroyed;
-    private string _name;
+    private string? _name;
 
     public VkPipelineHandle DevicePipeline => _devicePipeline;
 
@@ -187,7 +187,7 @@ internal unsafe class VkPipeline : Pipeline
         // Shader Stage
 
         SpecializationInfo specializationInfo;
-        SpecializationConstant[] specDescs = description.ShaderSet.Specializations;
+        SpecializationConstant[]? specDescs = description.ShaderSet.Specializations;
         if (specDescs != null)
         {
             uint specDataSize = 0;
@@ -385,7 +385,7 @@ internal unsafe class VkPipeline : Pipeline
         // Shader Stage
 
         SpecializationInfo specializationInfo;
-        SpecializationConstant[] specDescs = description.Specializations;
+        SpecializationConstant[]? specDescs = description.Specializations;
         if (specDescs != null)
         {
             uint specDataSize = 0;
@@ -440,7 +440,7 @@ internal unsafe class VkPipeline : Pipeline
         }
     }
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set

@@ -17,7 +17,7 @@ internal unsafe class D3D11Buffer : DeviceBuffer
         = new Dictionary<OffsetSizePair, ComPtr<ID3D11UnorderedAccessView>>();
     private readonly uint _structureByteStride;
     private readonly bool _useTypedHlslBinding;
-    private string _name;
+    private string? _name;
     private bool _disposed;
 
     public override uint SizeInBytes { get; }
@@ -79,7 +79,7 @@ internal unsafe class D3D11Buffer : DeviceBuffer
         _buffer.Handle = pBuffer;
     }
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set

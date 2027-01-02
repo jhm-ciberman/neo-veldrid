@@ -9,7 +9,7 @@ namespace NeoVeldrid;
 public abstract class Texture : DeviceResource, MappableResource, IDisposable, BindableResource
 {
     private readonly object _fullTextureViewLock = new object();
-    private TextureView _fullTextureView;
+    private TextureView? _fullTextureView;
 
     /// <summary>
     /// Calculates the subresource index, given a mipmap level and array layer.
@@ -64,7 +64,7 @@ public abstract class Texture : DeviceResource, MappableResource, IDisposable, B
     /// A string identifying this instance. Can be used to differentiate between objects in graphics debuggers and other
     /// tools.
     /// </summary>
-    public abstract string Name { get; set; }
+    public abstract string? Name { get; set; }
     /// <summary>
     /// A bool indicating whether this instance has been disposed.
     /// </summary>

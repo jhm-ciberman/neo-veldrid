@@ -46,7 +46,7 @@ public struct Rectangle : IEquatable<Rectangle>
 
     public readonly bool Equals(Rectangle other) => X.Equals(other.X) && Y.Equals(other.Y) && Width.Equals(other.Width) && Height.Equals(other.Height);
 
-    public override readonly bool Equals(object obj) => obj is Rectangle r && Equals(r);
+    public override readonly bool Equals(object? obj) => obj is Rectangle r && Equals(r);
 
     public override readonly int GetHashCode()
     {

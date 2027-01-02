@@ -13,7 +13,7 @@ internal unsafe class VkBuffer : DeviceBuffer
     private readonly MemoryRequirements _bufferMemoryRequirements;
     public ResourceRefCount RefCount { get; }
     private bool _destroyed;
-    private string _name;
+    private string? _name;
     public override bool IsDisposed => _destroyed;
 
     public override uint SizeInBytes { get; }
@@ -24,7 +24,7 @@ internal unsafe class VkBuffer : DeviceBuffer
 
     public MemoryRequirements BufferMemoryRequirements => _bufferMemoryRequirements;
 
-    public VkBuffer(VkGraphicsDevice gd, uint sizeInBytes, BufferUsage usage, string callerMember = null)
+    public VkBuffer(VkGraphicsDevice gd, uint sizeInBytes, BufferUsage usage, string? callerMember = null)
     {
         _gd = gd;
         SizeInBytes = sizeInBytes;
@@ -127,7 +127,7 @@ internal unsafe class VkBuffer : DeviceBuffer
         RefCount = new ResourceRefCount(DisposeCore);
     }
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set

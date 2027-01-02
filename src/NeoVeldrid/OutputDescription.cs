@@ -26,7 +26,7 @@ public struct OutputDescription : IEquatable<OutputDescription>
     /// </summary>
     /// <param name="depthAttachment">A description of the depth attachment.</param>
     /// <param name="colorAttachments">An array of descriptions of each color attachment.</param>
-    public OutputDescription(OutputAttachmentDescription? depthAttachment, params OutputAttachmentDescription[] colorAttachments)
+    public OutputDescription(OutputAttachmentDescription? depthAttachment, params OutputAttachmentDescription[]? colorAttachments)
     {
         DepthAttachment = depthAttachment;
         ColorAttachments = colorAttachments ?? Array.Empty<OutputAttachmentDescription>();
@@ -41,7 +41,7 @@ public struct OutputDescription : IEquatable<OutputDescription>
     /// <param name="sampleCount">The number of samples in each target attachment.</param>
     public OutputDescription(
         OutputAttachmentDescription? depthAttachment,
-        OutputAttachmentDescription[] colorAttachments,
+        OutputAttachmentDescription[]? colorAttachments,
         TextureSampleCount sampleCount)
     {
         DepthAttachment = depthAttachment;

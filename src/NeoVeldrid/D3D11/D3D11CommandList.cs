@@ -33,7 +33,7 @@ internal unsafe class D3D11CommandList : CommandList
     private int[] _vertexOffsets = new int[1];
 
     // Cached pipeline State
-    private DeviceBuffer _ib;
+    private DeviceBuffer? _ib;
     private uint _ibOffset;
     private ID3D11BlendState* _blendState;
     private float[] _blendFactor = new float[4];
@@ -48,16 +48,16 @@ internal unsafe class D3D11CommandList : CommandList
     private ID3D11DomainShader* _domainShader;
     private ID3D11PixelShader* _pixelShader;
 
-    private new D3D11Pipeline _graphicsPipeline;
+    private new D3D11Pipeline? _graphicsPipeline;
     private BoundResourceSetInfo[] _graphicsResourceSets = new BoundResourceSetInfo[1];
     // Resource sets are invalidated when a new resource set is bound with an incompatible SRV or UAV.
     private bool[] _invalidatedGraphicsResourceSets = new bool[1];
 
-    private new D3D11Pipeline _computePipeline;
+    private new D3D11Pipeline? _computePipeline;
     private BoundResourceSetInfo[] _computeResourceSets = new BoundResourceSetInfo[1];
     // Resource sets are invalidated when a new resource set is bound with an incompatible SRV or UAV.
     private bool[] _invalidatedComputeResourceSets = new bool[1];
-    private string _name;
+    private string? _name;
     private bool _vertexBindingsChanged;
     private ID3D11Buffer*[] _cbOut = new ID3D11Buffer*[1];
     private int[] _firstConstRef = new int[1];
@@ -68,11 +68,11 @@ internal unsafe class D3D11CommandList : CommandList
     private readonly D3D11BufferRange[] _vertexBoundUniformBuffers = new D3D11BufferRange[MaxCachedUniformBuffers];
     private readonly D3D11BufferRange[] _fragmentBoundUniformBuffers = new D3D11BufferRange[MaxCachedUniformBuffers];
     private const int MaxCachedTextureViews = 16;
-    private readonly D3D11TextureView[] _vertexBoundTextureViews = new D3D11TextureView[MaxCachedTextureViews];
-    private readonly D3D11TextureView[] _fragmentBoundTextureViews = new D3D11TextureView[MaxCachedTextureViews];
+    private readonly D3D11TextureView?[] _vertexBoundTextureViews = new D3D11TextureView[MaxCachedTextureViews];
+    private readonly D3D11TextureView?[] _fragmentBoundTextureViews = new D3D11TextureView[MaxCachedTextureViews];
     private const int MaxCachedSamplers = 4;
-    private readonly D3D11Sampler[] _vertexBoundSamplers = new D3D11Sampler[MaxCachedSamplers];
-    private readonly D3D11Sampler[] _fragmentBoundSamplers = new D3D11Sampler[MaxCachedSamplers];
+    private readonly D3D11Sampler?[] _vertexBoundSamplers = new D3D11Sampler[MaxCachedSamplers];
+    private readonly D3D11Sampler?[] _fragmentBoundSamplers = new D3D11Sampler[MaxCachedSamplers];
 
     private readonly Dictionary<Texture, List<BoundTextureInfo>> _boundSRVs = new Dictionary<Texture, List<BoundTextureInfo>>();
     private readonly Dictionary<Texture, List<BoundTextureInfo>> _boundUAVs = new Dictionary<Texture, List<BoundTextureInfo>>();
@@ -87,8 +87,8 @@ internal unsafe class D3D11CommandList : CommandList
 
     // Push constants are emulated with uniform buffers in the last constant buffer slot.
     private const int PushConstantsSlot = 13;
-    private D3D11Buffer _graphicsPushConstantsBuffer;
-    private D3D11Buffer _computePushConstantsBuffer;
+    private D3D11Buffer? _graphicsPushConstantsBuffer;
+    private D3D11Buffer? _computePushConstantsBuffer;
 
     private readonly List<D3D11Swapchain> _referencedSwapchains = new List<D3D11Swapchain>();
 
@@ -132,7 +132,7 @@ internal unsafe class D3D11CommandList : CommandList
 
     internal ID3D11DeviceContext* DeviceContext => _context;
 
-    private D3D11Framebuffer D3D11Framebuffer => Util.AssertSubtype<Framebuffer, D3D11Framebuffer>(_framebuffer);
+    private D3D11Framebuffer D3D11Framebuffer => Util.AssertSubtype<Framebuffer, D3D11Framebuffer>(_framebuffer!);
 
     public override bool IsDisposed => _disposed;
 
@@ -279,7 +279,7 @@ internal unsafe class D3D11CommandList : CommandList
             Util.ClearArray(_invalidatedGraphicsResourceSets);
 
             ID3D11BlendState* blendState = d3dPipeline.BlendState;
-            float[] blendFactor = d3dPipeline.BlendFactor;
+            float[] blendFactor = d3dPipeline.BlendFactor!;
             if (_blendState != blendState || !BlendFactorEquals(_blendFactor, blendFactor))
             {
                 _blendState = blendState;
@@ -432,7 +432,7 @@ internal unsafe class D3D11CommandList : CommandList
         SetPushConstants(ref _computePushConstantsBuffer, source, sizeInBytes, ShaderStages.Compute);
     }
 
-    private void SetPushConstants(ref D3D11Buffer buffer, IntPtr source, uint sizeInBytes, ShaderStages stages)
+    private void SetPushConstants(ref D3D11Buffer? buffer, IntPtr source, uint sizeInBytes, ShaderStages stages)
     {
         if (buffer == null)
         {
@@ -541,7 +541,7 @@ internal unsafe class D3D11CommandList : CommandList
 
     private void UnbindSRVTexture(Texture target)
     {
-        if (_boundSRVs.TryGetValue(target, out List<BoundTextureInfo> btis))
+        if (_boundSRVs.TryGetValue(target, out List<BoundTextureInfo>? btis))
         {
             foreach (BoundTextureInfo bti in btis)
             {
@@ -572,7 +572,7 @@ internal unsafe class D3D11CommandList : CommandList
 
     private void UnbindUAVTexture(Texture target)
     {
-        if (_boundUAVs.TryGetValue(target, out List<BoundTextureInfo> btis))
+        if (_boundUAVs.TryGetValue(target, out List<BoundTextureInfo>? btis))
         {
             foreach (BoundTextureInfo bti in btis)
             {
@@ -597,7 +597,7 @@ internal unsafe class D3D11CommandList : CommandList
 
     private int GetConstantBufferBase(uint slot, bool graphics)
     {
-        D3D11ResourceLayout[] layouts = graphics ? _graphicsPipeline.ResourceLayouts : _computePipeline.ResourceLayouts;
+        D3D11ResourceLayout[] layouts = graphics ? _graphicsPipeline!.ResourceLayouts : _computePipeline!.ResourceLayouts;
         int ret = 0;
         for (int i = 0; i < slot; i++)
         {
@@ -610,7 +610,7 @@ internal unsafe class D3D11CommandList : CommandList
 
     private int GetUnorderedAccessBase(uint slot, bool graphics)
     {
-        D3D11ResourceLayout[] layouts = graphics ? _graphicsPipeline.ResourceLayouts : _computePipeline.ResourceLayouts;
+        D3D11ResourceLayout[] layouts = graphics ? _graphicsPipeline!.ResourceLayouts : _computePipeline!.ResourceLayouts;
         int ret = 0;
         for (int i = 0; i < slot; i++)
         {
@@ -623,7 +623,7 @@ internal unsafe class D3D11CommandList : CommandList
 
     private int GetTextureBase(uint slot, bool graphics)
     {
-        D3D11ResourceLayout[] layouts = graphics ? _graphicsPipeline.ResourceLayouts : _computePipeline.ResourceLayouts;
+        D3D11ResourceLayout[] layouts = graphics ? _graphicsPipeline!.ResourceLayouts : _computePipeline!.ResourceLayouts;
         int ret = 0;
         for (int i = 0; i < slot; i++)
         {
@@ -636,7 +636,7 @@ internal unsafe class D3D11CommandList : CommandList
 
     private int GetSamplerBase(uint slot, bool graphics)
     {
-        D3D11ResourceLayout[] layouts = graphics ? _graphicsPipeline.ResourceLayouts : _computePipeline.ResourceLayouts;
+        D3D11ResourceLayout[] layouts = graphics ? _graphicsPipeline!.ResourceLayouts : _computePipeline!.ResourceLayouts;
         int ret = 0;
         for (int i = 0; i < slot; i++)
         {
@@ -721,7 +721,7 @@ internal unsafe class D3D11CommandList : CommandList
         FlushScissorRects();
         FlushVertexBindings();
 
-        int graphicsResourceCount = _graphicsPipeline.ResourceLayouts.Length;
+        int graphicsResourceCount = _graphicsPipeline!.ResourceLayouts.Length;
         for (uint i = 0; i < graphicsResourceCount; i++)
         {
             if (_invalidatedGraphicsResourceSets[i])
@@ -748,7 +748,7 @@ internal unsafe class D3D11CommandList : CommandList
 
     private void PreDispatchCommand()
     {
-        int computeResourceCount = _computePipeline.ResourceLayouts.Length;
+        int computeResourceCount = _computePipeline!.ResourceLayouts.Length;
         for (uint i = 0; i < computeResourceCount; i++)
         {
             if (_invalidatedComputeResourceSets[i])
@@ -843,12 +843,12 @@ internal unsafe class D3D11CommandList : CommandList
         };
     }
 
-    private void BindTextureView(D3D11TextureView texView, int slot, ShaderStages stages, uint resourceSet)
+    private void BindTextureView(D3D11TextureView? texView, int slot, ShaderStages stages, uint resourceSet)
     {
         ID3D11ShaderResourceView* srv = texView != null ? texView.ShaderResourceView : null;
         if (srv != null)
         {
-            if (!_boundSRVs.TryGetValue(texView.Target, out List<BoundTextureInfo> list))
+            if (!_boundSRVs.TryGetValue(texView!.Target, out List<BoundTextureInfo>? list))
             {
                 list = GetNewOrCachedBoundTextureInfoList();
                 _boundSRVs.Add(texView.Target, list);
@@ -1143,8 +1143,8 @@ internal unsafe class D3D11CommandList : CommandList
     }
 
     private void BindUnorderedAccessView(
-        Texture texture,
-        DeviceBuffer buffer,
+        Texture? texture,
+        DeviceBuffer? buffer,
         ID3D11UnorderedAccessView* uav,
         int slot,
         ShaderStages stages,
@@ -1156,7 +1156,7 @@ internal unsafe class D3D11CommandList : CommandList
 
         if (texture != null && uav != null)
         {
-            if (!_boundUAVs.TryGetValue(texture, out List<BoundTextureInfo> list))
+            if (!_boundUAVs.TryGetValue(texture, out List<BoundTextureInfo>? list))
             {
                 list = GetNewOrCachedBoundTextureInfoList();
                 _boundUAVs.Add(texture, list);
@@ -1167,7 +1167,7 @@ internal unsafe class D3D11CommandList : CommandList
         int baseSlot = 0;
         if (!compute && _fragmentBoundSamplers != null)
         {
-            baseSlot = _framebuffer.ColorTargets.Count;
+            baseSlot = _framebuffer!.ColorTargets.Count;
         }
         int actualSlot = baseSlot + slot;
 
@@ -1529,7 +1529,7 @@ internal unsafe class D3D11CommandList : CommandList
         Ctx->GenerateMips(srv);
     }
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set

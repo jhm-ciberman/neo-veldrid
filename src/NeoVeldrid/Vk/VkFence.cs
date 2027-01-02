@@ -7,7 +7,7 @@ internal unsafe class VkFence : Fence
 {
     private readonly VkGraphicsDevice _gd;
     private VkFenceHandle _fence;
-    private string _name;
+    private string? _name;
     private bool _destroyed;
 
     public VkFenceHandle DeviceFence => _fence;
@@ -32,7 +32,7 @@ internal unsafe class VkFence : Fence
     public override bool Signaled => _gd.Vk.GetFenceStatus(_gd.Device, _fence) == Result.Success;
     public override bool IsDisposed => _destroyed;
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set

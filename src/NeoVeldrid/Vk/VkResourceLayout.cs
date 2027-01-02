@@ -9,7 +9,7 @@ internal unsafe class VkResourceLayout : ResourceLayout
     private readonly DescriptorSetLayout _dsl;
     private readonly DescriptorType[] _descriptorTypes;
     private bool _disposed;
-    private string _name;
+    private string? _name;
 
     public DescriptorSetLayout DescriptorSetLayout => _dsl;
     public DescriptorType[] DescriptorTypes => _descriptorTypes;
@@ -94,7 +94,7 @@ internal unsafe class VkResourceLayout : ResourceLayout
         CheckResult(result);
     }
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set

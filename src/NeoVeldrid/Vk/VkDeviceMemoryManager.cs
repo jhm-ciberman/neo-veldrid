@@ -20,16 +20,16 @@ internal unsafe class VkDeviceMemoryManager : IDisposable
     private readonly Dictionary<uint, ChunkAllocatorSet> _allocatorsByMemoryTypeUnmapped = new Dictionary<uint, ChunkAllocatorSet>();
     private readonly Dictionary<uint, ChunkAllocatorSet> _allocatorsByMemoryType = new Dictionary<uint, ChunkAllocatorSet>();
 
-    private readonly vkGetBufferMemoryRequirements2_t _getBufferMemoryRequirements2;
-    private readonly vkGetImageMemoryRequirements2_t _getImageMemoryRequirements2;
+    private readonly vkGetBufferMemoryRequirements2_t? _getBufferMemoryRequirements2;
+    private readonly vkGetImageMemoryRequirements2_t? _getImageMemoryRequirements2;
 
     public VkDeviceMemoryManager(
         Silk.NET.Vulkan.Vk vk,
         Device device,
         PhysicalDevice physicalDevice,
         ulong bufferImageGranularity,
-        vkGetBufferMemoryRequirements2_t getBufferMemoryRequirements2,
-        vkGetImageMemoryRequirements2_t getImageMemoryRequirements2)
+        vkGetBufferMemoryRequirements2_t? getBufferMemoryRequirements2,
+        vkGetImageMemoryRequirements2_t? getImageMemoryRequirements2)
     {
         _vk = vk;
         _device = device;
@@ -191,7 +191,7 @@ internal unsafe class VkDeviceMemoryManager : IDisposable
 
     private ChunkAllocatorSet GetAllocator(uint memoryTypeIndex, bool persistentMapped)
     {
-        ChunkAllocatorSet ret = null;
+        ChunkAllocatorSet? ret = null;
         if (persistentMapped)
         {
             if (!_allocatorsByMemoryType.TryGetValue(memoryTypeIndex, out ret))

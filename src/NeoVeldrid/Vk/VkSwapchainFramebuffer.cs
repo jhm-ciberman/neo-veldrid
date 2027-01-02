@@ -15,15 +15,15 @@ internal unsafe class VkSwapchainFramebuffer : VkFramebufferBase
     private readonly PixelFormat? _depthFormat;
     private uint _currentImageIndex;
 
-    private VkFramebuffer[] _scFramebuffers;
+    private VkFramebuffer[] _scFramebuffers = null!;
     private Image[] _scImages = {};
     private Format _scImageFormat;
     private Extent2D _scExtent;
-    private FramebufferAttachment[][] _scColorTextures;
+    private FramebufferAttachment[][] _scColorTextures = null!;
 
     private FramebufferAttachment? _depthAttachment;
     private bool _destroyed;
-    private string _name;
+    private string? _name;
     private OutputDescription _outputDescription;
 
     public override VkFramebufferHandle CurrentFramebuffer => _scFramebuffers[(int)_currentImageIndex].CurrentFramebuffer;
@@ -106,7 +106,7 @@ internal unsafe class VkSwapchainFramebuffer : VkFramebufferBase
             for (int i = 0; i < _scFramebuffers.Length; i++)
             {
                 _scFramebuffers[i]?.Dispose();
-                _scFramebuffers[i] = null;
+                _scFramebuffers[i] = null!;
             }
             Array.Clear(_scFramebuffers, 0, _scFramebuffers.Length);
         }
@@ -135,7 +135,7 @@ internal unsafe class VkSwapchainFramebuffer : VkFramebufferBase
             for (int i = 0; i < _scFramebuffers.Length; i++)
             {
                 _scFramebuffers[i]?.Dispose();
-                _scFramebuffers[i] = null;
+                _scFramebuffers[i] = null!;
             }
             Array.Clear(_scFramebuffers, 0, _scFramebuffers.Length);
         }
@@ -181,7 +181,7 @@ internal unsafe class VkSwapchainFramebuffer : VkFramebufferBase
         }
     }
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set

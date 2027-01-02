@@ -9,7 +9,7 @@ internal unsafe class VkShader : Shader
     private readonly VkGraphicsDevice _gd;
     private readonly ShaderModule _shaderModule;
     private bool _disposed;
-    private string _name;
+    private string? _name;
 
     public ShaderModule ShaderModule => _shaderModule;
 
@@ -33,7 +33,7 @@ internal unsafe class VkShader : Shader
         }
     }
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set

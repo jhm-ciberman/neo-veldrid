@@ -10,12 +10,12 @@ internal unsafe class OpenGLFramebuffer : Framebuffer, OpenGLDeferredResource
     private GL _gl => _gd.GL;
     private uint _framebuffer;
 
-    private string _name;
+    private string? _name;
     private bool _nameChanged;
     private bool _disposeRequested;
     private bool _disposed;
 
-    public override string Name { get => _name; set { _name = value; _nameChanged = true; } }
+    public override string? Name { get => _name; set { _name = value; _nameChanged = true; } }
 
     public uint Framebuffer => _framebuffer;
 

@@ -6,7 +6,7 @@ namespace NeoVeldrid.D3D11;
 internal unsafe class D3D11Sampler : Sampler
 {
     private ComPtr<ID3D11SamplerState> _deviceSampler;
-    private string _name;
+    private string? _name;
     private bool _disposed;
 
     public ref ComPtr<ID3D11SamplerState> DeviceSampler => ref _deviceSampler;
@@ -63,7 +63,7 @@ internal unsafe class D3D11Sampler : Sampler
         desc.BorderColor[3] = a;
     }
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set

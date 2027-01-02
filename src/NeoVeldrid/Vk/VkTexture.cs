@@ -48,9 +48,9 @@ internal unsafe class VkTexture : Texture
     public Format VkFormat { get; }
     public SampleCountFlags VkSampleCount { get; }
 
-    private ImageLayout[] _imageLayouts;
+    private ImageLayout[] _imageLayouts = null!;
     private bool _isSwapchainTexture;
-    private string _name;
+    private string? _name;
 
     public ResourceRefCount RefCount { get; }
     public bool IsSwapchainTexture => _isSwapchainTexture;
@@ -421,7 +421,7 @@ internal unsafe class VkTexture : Texture
         return _imageLayouts[CalculateSubresource(mipLevel, arrayLayer)];
     }
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set

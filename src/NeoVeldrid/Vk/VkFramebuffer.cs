@@ -16,7 +16,7 @@ internal unsafe class VkFramebuffer : VkFramebufferBase
     private readonly RenderPass _renderPassClear;
     private readonly List<ImageView> _attachmentViews = new List<ImageView>();
     private bool _destroyed;
-    private string _name;
+    private string? _name;
 
     public override VkFramebufferHandle CurrentFramebuffer => _deviceFramebuffer;
     public override RenderPass RenderPassNoClear_Init => _renderPassNoClear;
@@ -308,7 +308,7 @@ internal unsafe class VkFramebuffer : VkFramebufferBase
         }
     }
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set

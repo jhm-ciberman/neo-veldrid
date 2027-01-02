@@ -7,7 +7,7 @@ namespace NeoVeldrid.D3D11;
 
 internal unsafe class D3D11TextureView : TextureView
 {
-    private string _name;
+    private string? _name;
     private bool _disposed;
 
     private ComPtr<ID3D11ShaderResourceView> _shaderResourceView;
@@ -92,7 +92,7 @@ internal unsafe class D3D11TextureView : TextureView
         }
     }
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set

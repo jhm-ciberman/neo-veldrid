@@ -4,6 +4,7 @@ using Silk.NET.Core.Native;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -23,7 +24,7 @@ internal unsafe class D3D11GraphicsDevice : GraphicsDevice
     private readonly int _deviceId;
     private ComPtr<ID3D11DeviceContext> _immediateContext;
     private readonly D3D11ResourceFactory _d3d11ResourceFactory;
-    private readonly D3D11Swapchain _mainSwapchain;
+    private readonly D3D11Swapchain? _mainSwapchain;
     private readonly bool _supportsConcurrentResources;
     private readonly bool _supportsCommandLists;
     private readonly bool _debugActive;
@@ -67,7 +68,7 @@ internal unsafe class D3D11GraphicsDevice : GraphicsDevice
 
     public int DeviceId => _deviceId;
 
-    public override Swapchain MainSwapchain => _mainSwapchain;
+    public override Swapchain? MainSwapchain => _mainSwapchain;
 
     public override GraphicsDeviceFeatures Features { get; }
 
@@ -325,7 +326,7 @@ internal unsafe class D3D11GraphicsDevice : GraphicsDevice
         return result;
     }
 
-    private protected override void SubmitCommandsCore(CommandList cl, Fence fence)
+    private protected override void SubmitCommandsCore(CommandList cl, Fence? fence)
     {
         D3D11CommandList d3d11CL = Util.AssertSubtype<CommandList, D3D11CommandList>(cl);
         lock (_immediateContextLock)
@@ -860,7 +861,7 @@ internal unsafe class D3D11GraphicsDevice : GraphicsDevice
     {
     }
 
-    public override bool GetD3D11Info(out BackendInfoD3D11 info)
+    public override bool GetD3D11Info([NotNullWhen(true)] out BackendInfoD3D11? info)
     {
         info = _d3d11Info;
         return true;

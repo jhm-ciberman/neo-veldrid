@@ -30,12 +30,12 @@ public abstract class CommandList : DeviceResource, IDisposable
     private readonly uint _uniformBufferAlignment;
     private readonly uint _structuredBufferAlignment;
 
-    private protected Framebuffer _framebuffer;
-    private protected Pipeline _graphicsPipeline;
-    private protected Pipeline _computePipeline;
+    private protected Framebuffer? _framebuffer;
+    private protected Pipeline? _graphicsPipeline;
+    private protected Pipeline? _computePipeline;
 
 #if VALIDATE_USAGE
-    private DeviceBuffer _indexBuffer;
+    private DeviceBuffer? _indexBuffer;
     private IndexFormat _indexFormat;
 #endif
 
@@ -626,7 +626,7 @@ public abstract class CommandList : DeviceResource, IDisposable
     /// </summary>
     public void SetFullViewports()
     {
-        SetViewport(0, new Viewport(0, 0, _framebuffer.Width, _framebuffer.Height, 0, 1));
+        SetViewport(0, new Viewport(0, 0, _framebuffer!.Width, _framebuffer.Height, 0, 1));
 
         for (uint index = 1; index < _framebuffer.ColorTargets.Count; index++)
         {
@@ -640,7 +640,7 @@ public abstract class CommandList : DeviceResource, IDisposable
     /// <param name="index">The color target index.</param>
     public void SetFullViewport(uint index)
     {
-        SetViewport(index, new Viewport(0, 0, _framebuffer.Width, _framebuffer.Height, 0, 1));
+        SetViewport(index, new Viewport(0, 0, _framebuffer!.Width, _framebuffer.Height, 0, 1));
     }
 
     /// <summary>
@@ -664,7 +664,7 @@ public abstract class CommandList : DeviceResource, IDisposable
     /// </summary>
     public void SetFullScissorRects()
     {
-        SetScissorRect(0, 0, 0, _framebuffer.Width, _framebuffer.Height);
+        SetScissorRect(0, 0, 0, _framebuffer!.Width, _framebuffer.Height);
 
         for (uint index = 1; index < _framebuffer.ColorTargets.Count; index++)
         {
@@ -678,7 +678,7 @@ public abstract class CommandList : DeviceResource, IDisposable
     /// <param name="index">The color target index.</param>
     public void SetFullScissorRect(uint index)
     {
-        SetScissorRect(index, 0, 0, _framebuffer.Width, _framebuffer.Height);
+        SetScissorRect(index, 0, 0, _framebuffer!.Width, _framebuffer.Height);
     }
 
     /// <summary>
@@ -1355,7 +1355,7 @@ public abstract class CommandList : DeviceResource, IDisposable
     /// A string identifying this instance. Can be used to differentiate between objects in graphics debuggers and other
     /// tools.
     /// </summary>
-    public abstract string Name { get; set; }
+    public abstract string? Name { get; set; }
 
     /// <summary>
     /// A bool indicating whether this instance has been disposed.

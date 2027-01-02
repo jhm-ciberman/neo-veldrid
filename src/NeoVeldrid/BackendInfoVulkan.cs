@@ -55,10 +55,10 @@ public class BackendInfoVulkan
     /// <summary>
     /// Gets the driver name of the device. May be null.
     /// </summary>
-    public string DriverName => _gd.DriverName;
+    public string? DriverName => _gd.DriverName;
 
     /// <summary>
-    /// Gets the driver information of the device. May be null.
+    /// Gets the driver information of the device.
     /// </summary>
     public string DriverInfo => _gd.DriverInfo;
 

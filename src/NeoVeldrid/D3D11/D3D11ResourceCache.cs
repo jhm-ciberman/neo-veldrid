@@ -36,7 +36,7 @@ internal unsafe class D3D11ResourceCache : IDisposable
         ref RasterizerStateDescription rasterDesc,
         bool multisample,
         VertexLayoutDescription[] vertexLayouts,
-        byte[] vsBytecode,
+        byte[]? vsBytecode,
         out ID3D11BlendState* blendState,
         out ID3D11DepthStencilState* depthState,
         out ID3D11RasterizerState* rasterState,
@@ -170,7 +170,7 @@ internal unsafe class D3D11ResourceCache : IDisposable
         return result;
     }
 
-    private ID3D11InputLayout* GetInputLayout(VertexLayoutDescription[] vertexLayouts, byte[] vsBytecode)
+    private ID3D11InputLayout* GetInputLayout(VertexLayoutDescription[] vertexLayouts, byte[]? vsBytecode)
     {
         Debug.Assert(Monitor.IsEntered(_lock));
 

@@ -15,7 +15,7 @@ internal unsafe class OpenGLTextureSamplerManager
     private readonly bool _dsaAvailable;
     private readonly int _maxTextureUnits;
     private readonly uint _lastTextureUnit;
-    private readonly OpenGLTextureView[] _textureUnitTextures;
+    private readonly OpenGLTextureView?[] _textureUnitTextures;
     private readonly BoundSamplerStateInfo[] _textureUnitSamplers;
     private uint _currentActiveUnit = 0;
 
@@ -69,7 +69,7 @@ internal unsafe class OpenGLTextureSamplerManager
         if (_textureUnitSamplers[textureUnit].Sampler != sampler)
         {
             bool mipmapped = false;
-            OpenGLTextureView texBinding = _textureUnitTextures[textureUnit];
+            OpenGLTextureView? texBinding = _textureUnitTextures[textureUnit];
             if (texBinding != null)
             {
                 mipmapped = texBinding.MipLevels > 1;
@@ -83,7 +83,7 @@ internal unsafe class OpenGLTextureSamplerManager
         }
         else if (_textureUnitTextures[textureUnit] != null)
         {
-            EnsureSamplerMipmapState(textureUnit, _textureUnitTextures[textureUnit].MipLevels > 1);
+            EnsureSamplerMipmapState(textureUnit, _textureUnitTextures[textureUnit]!.MipLevels > 1);
         }
     }
 
@@ -101,7 +101,7 @@ internal unsafe class OpenGLTextureSamplerManager
     {
         if (_textureUnitSamplers[textureUnit].Sampler != null && _textureUnitSamplers[textureUnit].Mipmapped != mipmapped)
         {
-            OpenGLSampler sampler = _textureUnitSamplers[textureUnit].Sampler;
+            OpenGLSampler sampler = _textureUnitSamplers[textureUnit].Sampler!;
             uint samplerID = mipmapped ? sampler.MipmapSampler : sampler.NoMipmapSampler;
             _gl.BindSampler(textureUnit, samplerID);
             CheckLastError();
@@ -112,7 +112,7 @@ internal unsafe class OpenGLTextureSamplerManager
 
     private struct BoundSamplerStateInfo
     {
-        public OpenGLSampler Sampler;
+        public OpenGLSampler? Sampler;
         public bool Mipmapped;
 
         public BoundSamplerStateInfo(OpenGLSampler sampler, bool mipmapped)

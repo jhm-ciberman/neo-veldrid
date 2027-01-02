@@ -8,7 +8,7 @@ namespace NeoVeldrid.OpenGL;
 internal class OpenGLCommandList : CommandList
 {
     private readonly OpenGLGraphicsDevice _gd;
-    private OpenGLCommandEntryList _currentCommands;
+    private OpenGLCommandEntryList _currentCommands = null!;
     private bool _disposed;
 
     internal OpenGLCommandEntryList CurrentCommands => _currentCommands;
@@ -18,7 +18,7 @@ internal class OpenGLCommandList : CommandList
     private readonly List<OpenGLCommandEntryList> _availableLists = new List<OpenGLCommandEntryList>();
     private readonly List<OpenGLCommandEntryList> _submittedLists = new List<OpenGLCommandEntryList>();
 
-    public override string Name { get; set; }
+    public override string? Name { get; set; }
 
     public override bool IsDisposed => _disposed;
 
@@ -215,7 +215,7 @@ internal class OpenGLCommandList : CommandList
 
     public void OnSubmitted(OpenGLCommandEntryList entryList)
     {
-        _currentCommands = null;
+        _currentCommands = null!;
         lock (_lock)
         {
             Debug.Assert(!_submittedLists.Contains(entryList));

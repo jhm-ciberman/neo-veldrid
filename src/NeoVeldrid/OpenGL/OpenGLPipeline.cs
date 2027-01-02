@@ -3,6 +3,7 @@ using static NeoVeldrid.OpenGL.OpenGLUtil;
 using GLPixelFormat = Silk.NET.OpenGL.PixelFormat;
 using System.Text;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System;
 
@@ -21,8 +22,8 @@ internal unsafe class OpenGLPipeline : Pipeline, OpenGLDeferredResource
 #endif
 
     // Graphics Pipeline
-    public Shader[] GraphicsShaders { get; }
-    public VertexLayoutDescription[] VertexLayouts { get; }
+    public Shader[]? GraphicsShaders { get; }
+    public VertexLayoutDescription[]? VertexLayouts { get; }
     public BlendStateDescription BlendState { get; }
     public DepthStencilStateDescription DepthStencilState { get; }
     public RasterizerStateDescription RasterizerState { get; }
@@ -30,13 +31,13 @@ internal unsafe class OpenGLPipeline : Pipeline, OpenGLDeferredResource
 
     // Compute Pipeline
     public override bool IsComputePipeline { get; }
-    public Shader ComputeShader { get; }
+    public Shader? ComputeShader { get; }
 
     private uint _program;
     private bool _disposeRequested;
     private bool _disposed;
 
-    private SetBindingsInfo[] _setInfos;
+    private SetBindingsInfo[] _setInfos = null!;
 
     public int[] VertexStrides { get; }
 
@@ -45,7 +46,7 @@ internal unsafe class OpenGLPipeline : Pipeline, OpenGLDeferredResource
     /// <summary>
     /// The uniform buffer which stores the push constants, or null if the shaders don't use them.
     /// </summary>
-    public OpenGLBuffer PushConstantsBuffer { get; private set; }
+    public OpenGLBuffer? PushConstantsBuffer { get; private set; }
     /// <summary>
     /// The uniform buffer binding point used by <see cref="PushConstantsBuffer"/>.
     /// </summary>
@@ -54,7 +55,7 @@ internal unsafe class OpenGLPipeline : Pipeline, OpenGLDeferredResource
     public uint GetUniformBufferCount(uint setSlot) => _setInfos[setSlot].UniformBufferCount;
     public uint GetShaderStorageBufferCount(uint setSlot) => _setInfos[setSlot].ShaderStorageBufferCount;
 
-    public override string Name { get; set; }
+    public override string? Name { get; set; }
 
     public override bool IsDisposed => _disposeRequested;
 
@@ -121,7 +122,7 @@ internal unsafe class OpenGLPipeline : Pipeline, OpenGLDeferredResource
     {
         _program = _gl.CreateProgram();
         CheckLastError();
-        foreach (Shader stage in GraphicsShaders)
+        foreach (Shader stage in GraphicsShaders!)
         {
             OpenGLShader glShader = Util.AssertSubtype<Shader, OpenGLShader>(stage);
             glShader.EnsureResourcesCreated();
@@ -130,7 +131,7 @@ internal unsafe class OpenGLPipeline : Pipeline, OpenGLDeferredResource
         }
 
         uint slot = 0;
-        foreach (VertexLayoutDescription layoutDesc in VertexLayouts)
+        foreach (VertexLayoutDescription layoutDesc in VertexLayouts!)
         {
             for (int i = 0; i < layoutDesc.Elements.Length; i++)
             {
@@ -433,7 +434,7 @@ internal unsafe class OpenGLPipeline : Pipeline, OpenGLDeferredResource
     {
         _program = _gl.CreateProgram();
         CheckLastError();
-        OpenGLShader glShader = Util.AssertSubtype<Shader, OpenGLShader>(ComputeShader);
+        OpenGLShader glShader = Util.AssertSubtype<Shader, OpenGLShader>(ComputeShader!);
         glShader.EnsureResourcesCreated();
         _gl.AttachShader(_program, glShader.Shader);
         CheckLastError();
@@ -455,7 +456,7 @@ internal unsafe class OpenGLPipeline : Pipeline, OpenGLDeferredResource
         CreatePushConstantsBuffer();
     }
 
-    public bool GetUniformBindingForSlot(uint set, uint slot, out OpenGLUniformBinding binding)
+    public bool GetUniformBindingForSlot(uint set, uint slot, [NotNullWhen(true)] out OpenGLUniformBinding? binding)
     {
         Debug.Assert(_setInfos != null, "EnsureResourcesCreated must be called before accessing resource set information.");
         SetBindingsInfo setInfo = _setInfos[set];
@@ -476,7 +477,7 @@ internal unsafe class OpenGLPipeline : Pipeline, OpenGLDeferredResource
         return setInfo.GetSamplerBindingInfo(slot, out binding);
     }
 
-    public bool GetStorageBufferBindingForSlot(uint set, uint slot, out OpenGLShaderStorageBinding binding)
+    public bool GetStorageBufferBindingForSlot(uint set, uint slot, [NotNullWhen(true)] out OpenGLShaderStorageBinding? binding)
     {
         Debug.Assert(_setInfos != null, "EnsureResourcesCreated must be called before accessing resource set information.");
         SetBindingsInfo setInfo = _setInfos[set];
@@ -539,12 +540,12 @@ internal struct SetBindingsInfo
         return _samplerBindings.TryGetValue(slot, out binding);
     }
 
-    public readonly bool GetUniformBindingForSlot(uint slot, out OpenGLUniformBinding binding)
+    public readonly bool GetUniformBindingForSlot(uint slot, [NotNullWhen(true)] out OpenGLUniformBinding? binding)
     {
         return _uniformBindings.TryGetValue(slot, out binding);
     }
 
-    public readonly bool GetStorageBufferBindingForSlot(uint slot, out OpenGLShaderStorageBinding binding)
+    public readonly bool GetStorageBufferBindingForSlot(uint slot, [NotNullWhen(true)] out OpenGLShaderStorageBinding? binding)
     {
         return _storageBufferBindings.TryGetValue(slot, out binding);
     }

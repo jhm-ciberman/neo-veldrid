@@ -771,7 +771,7 @@ internal static unsafe class SpirvCrossCompiler
             for (uint j = 0; j < size; j++)
             {
                 elements[j] = new ResourceLayoutElementDescription(
-                    null,
+                    null!,
                     ResourceKind.UniformBuffer,
                     ShaderStages.None,
                     (ResourceLayoutElementOptions)2); // "Unused" marker

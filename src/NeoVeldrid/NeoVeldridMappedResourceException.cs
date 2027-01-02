@@ -45,7 +45,7 @@ public class NeoVeldridMappedResourceException : NeoVeldridException
     private static string Describe(MappableResource resource, uint subresource)
     {
         string kind = resource is Texture ? "texture" : "buffer";
-        string name = (resource as DeviceResource)?.Name;
+        string? name = (resource as DeviceResource)?.Name;
         string described = string.IsNullOrEmpty(name) ? kind : $"{kind} '{name}'";
         return subresource == 0 ? described : $"{described} (subresource {subresource})";
     }

@@ -20,7 +20,7 @@ internal static class OpenGLVersionInfo
 
         if (result == GraphicsApiVersion.Unknown)
         {
-            string versionString = string.Empty;
+            string? versionString = string.Empty;
 
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
@@ -132,13 +132,13 @@ internal static class OpenGLWglVersionProber
     [DllImport("opengl32.dll", CharSet = CharSet.Ansi)]
     private static extern IntPtr wglGetProcAddress(string lpszProc);
 
-    public static string GetOpenGLVersionString()
+    public static string? GetOpenGLVersionString()
     {
         IntPtr hwnd = IntPtr.Zero;
         IntPtr hdc = IntPtr.Zero;
         IntPtr context = IntPtr.Zero;
 
-        string result = string.Empty;
+        string? result = string.Empty;
         do
         {
             hwnd = CreateWindowEx(0, "STATIC", "", 0, 0, 0, 1, 1,
@@ -174,7 +174,7 @@ internal static class OpenGLWglVersionProber
             IntPtr rendererPtr = glGetString(0x1F01); // GL_RENDERER
             if (rendererPtr != IntPtr.Zero)
             {
-                string renderer = Marshal.PtrToStringAnsi(rendererPtr);
+                string? renderer = Marshal.PtrToStringAnsi(rendererPtr);
                 if (!string.IsNullOrEmpty(renderer) && renderer.Contains("GDI Generic"))
                     break;
             }
@@ -201,13 +201,13 @@ internal static class OpenGLWglVersionProber
         return result;
     }
 
-    public static string GetOpenGLESVersionString()
+    public static string? GetOpenGLESVersionString()
     {
         IntPtr hwnd = IntPtr.Zero;
         IntPtr hdc = IntPtr.Zero;
         IntPtr context = IntPtr.Zero;
 
-        string result = string.Empty;
+        string? result = string.Empty;
         do
         {
             hwnd = CreateWindowEx(0, "STATIC", "", 0, 0, 0, 1, 1,
@@ -348,12 +348,12 @@ internal static class OpenGLAngleVersionProber
     [DllImport("libGLESv2.dll", EntryPoint = "glGetString")]
     private static extern IntPtr glGetString(uint name);
 
-    public static string GetOpenGLESVersionString()
+    public static string? GetOpenGLESVersionString()
     {
         IntPtr eglDisplay = IntPtr.Zero;
         IntPtr eglContext = IntPtr.Zero;
 
-        string result = string.Empty;
+        string? result = string.Empty;
         bool isBorrowedDisplay = false;
         do
         {
@@ -433,12 +433,12 @@ internal static class OpenGLEglVersionProber
     [DllImport("libGLESv2.so.2", EntryPoint = "glGetString")]
     private static extern IntPtr glGetStringES(uint name);
 
-    public static string GetOpenGLVersionString()
+    public static string? GetOpenGLVersionString()
     {
         IntPtr eglDisplay = IntPtr.Zero;
         IntPtr eglContext = IntPtr.Zero;
 
-        string result = string.Empty;
+        string? result = string.Empty;
         bool isBorrowedDisplay = false;
         do
         {
@@ -509,12 +509,12 @@ internal static class OpenGLEglVersionProber
         return result;
     }
 
-    public static string GetOpenGLESVersionString()
+    public static string? GetOpenGLESVersionString()
     {
         IntPtr eglDisplay = IntPtr.Zero;
         IntPtr eglContext = IntPtr.Zero;
 
-        string result = string.Empty;
+        string? result = string.Empty;
         do
         {
             eglDisplay = eglGetDisplay(IntPtr.Zero);
@@ -609,14 +609,14 @@ internal static class OpenGLGlxVersionProber
     [DllImport("libGL.so.1", CharSet = CharSet.Ansi)]
     private static extern IntPtr glXGetProcAddress(string procName);
 
-    public static string GetOpenGLVersionString()
+    public static string? GetOpenGLVersionString()
     {
         IntPtr display = IntPtr.Zero;
         IntPtr window = IntPtr.Zero;
         IntPtr context = IntPtr.Zero;
         IntPtr visual = IntPtr.Zero;
 
-        string result = string.Empty;
+        string? result = string.Empty;
         do
         {
             display = XOpenDisplay(IntPtr.Zero);
@@ -663,13 +663,13 @@ internal static class OpenGLGlxVersionProber
         return result;
     }
 
-    public static string GetOpenGLESVersionString()
+    public static string? GetOpenGLESVersionString()
     {
         IntPtr display = IntPtr.Zero;
         IntPtr window = IntPtr.Zero;
         IntPtr context = IntPtr.Zero;
 
-        string result = string.Empty;
+        string? result = string.Empty;
         do
         {
             display = XOpenDisplay(IntPtr.Zero);
