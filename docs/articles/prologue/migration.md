@@ -97,7 +97,10 @@ The `Sdl2Native` static class (custom P/Invoke bindings) has been replaced by Si
 Sdl2Native.SDL_SetWindowTitle(window.SdlWindowHandle, title);
 
 // NeoVeldrid
-window.SdlInstance.SetWindowTitle(window.SdlWindowHandle, title);
+unsafe
+{
+    Sdl2Window.SdlInstance.SetWindowTitle((Silk.NET.SDL.Window*)window.SdlWindowHandle, title);
+}
 ```
 
 ### ImGui.NET 1.91.x

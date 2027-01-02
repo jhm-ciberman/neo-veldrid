@@ -86,8 +86,10 @@ In that method, we will simply dispose of everything we have created, ending wit
 private static void DisposeResources()
 {
     _pipeline.Dispose();
-    _vertexShader.Dispose();
-    _fragmentShader.Dispose();
+    foreach (Shader shader in _shaders)
+    {
+        shader.Dispose();
+    }
     _commandList.Dispose();
     _vertexBuffer.Dispose();
     _indexBuffer.Dispose();
@@ -97,7 +99,7 @@ private static void DisposeResources()
 
 ## Wrapping Up
 
-The completed project of this tutorial is available [here](https://github.com/jhm-ciberman/neo-veldrid/blob/main/samples/GettingStarted/Program.cs). This is a simple example intended to demonstrate some of the core concepts in NeoVeldrid. More advanced rendering techniques are possible using these and other features available in the library.
+The completed project of this tutorial is available [here](https://github.com/jhm-ciberman/neo-veldrid/blob/main/samples/techniques/GettingStarted/Program.cs). This is a simple example intended to demonstrate some of the core concepts in NeoVeldrid. More advanced rendering techniques are possible using these and other features available in the library.
 
 See the [NeoDemo] project in the NeoVeldrid repository for a more complex application built on NeoVeldrid. It uses the following techniques:
 
