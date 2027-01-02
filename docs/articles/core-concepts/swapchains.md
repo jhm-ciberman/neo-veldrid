@@ -23,14 +23,13 @@ NeoVeldrid has the notion of a "main Swapchain" (see [GraphicsDevice.MainSwapcha
 * Overloads accepting a [SwapchainDescription](xref:NeoVeldrid.SwapchainDescription)
 * Overloads accepting platform-specific window information, such as [GraphicsDevice.CreateD3D11(GraphicsDeviceOptions, IntPtr, UInt32, UInt32)](xref:NeoVeldrid.GraphicsDevice#NeoVeldrid_GraphicsDevice_CreateD3D11_NeoVeldrid_GraphicsDeviceOptions_System_IntPtr_System_UInt32_System_UInt32_)
 
-Overloads that only accept a [GraphicsDeviceOptions](xref:NeoVeldrid.GraphicsDeviceOptions) parameter do NOT create a main Swapchain. When no main Swapchain has been created, it is not valid to use the GraphicsDevice.MainSwapchain property, or to call the methods which implicitly operate on the main Swapchain:
+Overloads that only accept a [GraphicsDeviceOptions](xref:NeoVeldrid.GraphicsDeviceOptions) parameter do NOT create a main Swapchain. When no main Swapchain has been created, [GraphicsDevice.MainSwapchain](xref:NeoVeldrid.GraphicsDevice#NeoVeldrid_GraphicsDevice_MainSwapchain) and [GraphicsDevice.SwapchainFramebuffer](xref:NeoVeldrid.GraphicsDevice#NeoVeldrid_GraphicsDevice_SwapchainFramebuffer) are null, and it is not valid to use the members which implicitly operate on the main Swapchain:
 
 * [GraphicsDevice.SwapBuffers()](xref:NeoVeldrid.GraphicsDevice#NeoVeldrid_GraphicsDevice_SwapBuffers) _Parameter-less overload only_
 * [GraphicsDevice.ResizeMainWindow(UInt32, UInt32)](xref:NeoVeldrid.GraphicsDevice#NeoVeldrid_GraphicsDevice_ResizeMainWindow_System_UInt32_System_UInt32_)
-* [GraphicsDevice.SwapchainFramebuffer](xref:NeoVeldrid.GraphicsDevice#NeoVeldrid_GraphicsDevice_SwapchainFramebuffer)
-* [GraphicsDevice.SyncToVerticalBlank](xref:NeoVeldrid.GraphicsDevice#NeoVeldrid_GraphicsDevice_SyncToVerticalBlank)
+* [GraphicsDevice.SyncToVerticalBlank](xref:NeoVeldrid.GraphicsDevice#NeoVeldrid_GraphicsDevice_SyncToVerticalBlank) _Setter only_
 
-NOTE: Calling any of the above members is equivalent to accessing the same member on [GraphicsDevice.MainSwapchain](xref:NeoVeldrid.GraphicsDevice#NeoVeldrid_GraphicsDevice_MainSwapchain). There is no functional difference.
+NOTE: Using SwapchainFramebuffer or any of the above members is equivalent to accessing the same member on [GraphicsDevice.MainSwapchain](xref:NeoVeldrid.GraphicsDevice#NeoVeldrid_GraphicsDevice_MainSwapchain). There is no functional difference.
 
 ## Creating Swapchains
 

@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -29,7 +30,7 @@ internal static class Util
 #endif
     }
 
-    internal static void EnsureArrayMinimumSize<T>(ref T[] array, uint size)
+    internal static void EnsureArrayMinimumSize<T>([NotNull] ref T[]? array, uint size)
     {
         if (array == null)
         {
@@ -67,7 +68,7 @@ internal static class Util
         return left.HasValue == right.HasValue;
     }
 
-    internal static bool ArrayEquals<T>(T[] left, T[] right) where T : class
+    internal static bool ArrayEquals<T>(T[]? left, T[]? right) where T : class
     {
         if (left == null || right == null)
         {
@@ -90,7 +91,7 @@ internal static class Util
         return true;
     }
 
-    internal static bool ArrayEqualsEquatable<T>(T[] left, T[] right) where T : struct, IEquatable<T>
+    internal static bool ArrayEqualsEquatable<T>(T[]? left, T[]? right) where T : struct, IEquatable<T>
     {
         if (left == null || right == null)
         {
@@ -272,7 +273,7 @@ internal static class Util
         }
     }
 
-    public static bool GetDeviceBuffer(BindableResource resource, out DeviceBuffer buffer)
+    public static bool GetDeviceBuffer(BindableResource resource, [NotNullWhen(true)] out DeviceBuffer? buffer)
     {
         if (resource is DeviceBuffer db)
         {

@@ -14,19 +14,19 @@ internal unsafe class D3D11Swapchain : Swapchain
     private ComPtr<IDXGISwapChain> _dxgiSwapChain;
     private bool _vsync;
     private int _syncInterval;
-    private D3D11Framebuffer _framebuffer;
-    private D3D11Texture _depthTexture;
-    private D3D11Texture _backBufferVdTexture;
+    private D3D11Framebuffer _framebuffer = null!;
+    private D3D11Texture? _depthTexture;
+    private D3D11Texture? _backBufferVdTexture;
     private float _pixelScale = 1f;
     private bool _disposed;
-    private string _name;
+    private string? _name;
 
     private readonly object _referencedCLsLock = new object();
     private HashSet<D3D11CommandList> _referencedCLs = new HashSet<D3D11CommandList>();
 
     public override Framebuffer Framebuffer => _framebuffer;
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set => _name = value;

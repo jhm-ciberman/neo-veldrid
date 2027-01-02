@@ -18,9 +18,9 @@ internal unsafe class OpenGLCommandExecutor
     private readonly OpenGLPlatformInfo _platformInfo;
     private readonly GraphicsDeviceFeatures _features;
 
-    private Framebuffer _fb;
+    private Framebuffer? _fb;
     private bool _isSwapchainFB;
-    private OpenGLPipeline _graphicsPipeline;
+    private OpenGLPipeline? _graphicsPipeline;
     private BoundResourceSetInfo[] _graphicsResourceSets = Array.Empty<BoundResourceSetInfo>();
     private bool[] _newGraphicsResourceSets = Array.Empty<bool>();
     private OpenGLBuffer[] _vertexBuffers = Array.Empty<OpenGLBuffer>();
@@ -32,7 +32,7 @@ internal unsafe class OpenGLCommandExecutor
     private uint _ibOffset;
     private PrimitiveType _primitiveType;
 
-    private OpenGLPipeline _computePipeline;
+    private OpenGLPipeline? _computePipeline;
     private BoundResourceSetInfo[] _computeResourceSets = Array.Empty<BoundResourceSetInfo>();
     private bool[] _newComputeResourceSets = Array.Empty<bool>();
 
@@ -83,7 +83,7 @@ internal unsafe class OpenGLCommandExecutor
 
         if (!_isSwapchainFB)
         {
-            int colorCount = _fb.ColorTargets.Count;
+            int colorCount = _fb!.ColorTargets.Count;
             DrawBufferMode* bufs = stackalloc DrawBufferMode[colorCount];
             for (int i = 0; i < colorCount; i++)
             {
@@ -268,8 +268,8 @@ internal unsafe class OpenGLCommandExecutor
     private void FlushResourceSets(bool graphics)
     {
         uint sets = graphics
-            ? (uint)_graphicsPipeline.ResourceLayouts.Length
-            : (uint)_computePipeline.ResourceLayouts.Length;
+            ? (uint)_graphicsPipeline!.ResourceLayouts.Length
+            : (uint)_computePipeline!.ResourceLayouts.Length;
         for (uint slot = 0; slot < sets; slot++)
         {
             BoundResourceSetInfo brsi = graphics ? _graphicsResourceSets[slot] : _computeResourceSets[slot];
@@ -286,7 +286,7 @@ internal unsafe class OpenGLCommandExecutor
     private void FlushVertexLayouts()
     {
         uint totalSlotsBound = 0;
-        VertexLayoutDescription[] layouts = _graphicsPipeline.VertexLayouts;
+        VertexLayoutDescription[] layouts = _graphicsPipeline!.VertexLayouts!;
         for (int i = 0; i < layouts.Length; i++)
         {
             VertexLayoutDescription input = layouts[i];
@@ -480,7 +480,7 @@ internal unsafe class OpenGLCommandExecutor
     private void ActivateGraphicsPipeline()
     {
         _graphicsPipelineActive = true;
-        _graphicsPipeline.EnsureResourcesCreated();
+        _graphicsPipeline!.EnsureResourcesCreated();
 
         Util.EnsureArrayMinimumSize(ref _graphicsResourceSets, (uint)_graphicsPipeline.ResourceLayouts.Length);
         Util.EnsureArrayMinimumSize(ref _newGraphicsResourceSets, (uint)_graphicsPipeline.ResourceLayouts.Length);
@@ -710,7 +710,7 @@ internal unsafe class OpenGLCommandExecutor
         Util.EnsureArrayMinimumSize(ref _vbOffsets, (uint)vertexStridesCount);
 
         uint totalVertexElements = 0;
-        for (int i = 0; i < _graphicsPipeline.VertexLayouts.Length; i++)
+        for (int i = 0; i < _graphicsPipeline.VertexLayouts!.Length; i++)
         {
             totalVertexElements += (uint)_graphicsPipeline.VertexLayouts[i].Elements.Length;
         }
@@ -759,7 +759,7 @@ internal unsafe class OpenGLCommandExecutor
             {
                 Encoding.UTF8.GetBytes(namePtr, name.Length, utf8Ptr, byteCount);
             }
-            _gd._extDebugMarker.PushGroupMarker((uint)byteCount, utf8Ptr);
+            _gd._extDebugMarker!.PushGroupMarker((uint)byteCount, utf8Ptr);
         }
     }
 
@@ -772,7 +772,7 @@ internal unsafe class OpenGLCommandExecutor
         }
         else if (_extensions.EXT_DebugMarker)
         {
-            _gd._extDebugMarker.PopGroupMarker();
+            _gd._extDebugMarker!.PopGroupMarker();
         }
     }
 
@@ -804,14 +804,14 @@ internal unsafe class OpenGLCommandExecutor
             {
                 Encoding.UTF8.GetBytes(namePtr, name.Length, utf8Ptr, byteCount);
             }
-            _gd._extDebugMarker.InsertEventMarker((uint)byteCount, utf8Ptr);
+            _gd._extDebugMarker!.InsertEventMarker((uint)byteCount, utf8Ptr);
         }
     }
 
     private void ActivateComputePipeline()
     {
         _graphicsPipelineActive = false;
-        _computePipeline.EnsureResourcesCreated();
+        _computePipeline!.EnsureResourcesCreated();
         Util.EnsureArrayMinimumSize(ref _computeResourceSets, (uint)_computePipeline.ResourceLayouts.Length);
         Util.EnsureArrayMinimumSize(ref _newComputeResourceSets, (uint)_computePipeline.ResourceLayouts.Length);
 
@@ -863,12 +863,12 @@ internal unsafe class OpenGLCommandExecutor
 
     public void SetGraphicsPushConstants(IntPtr dataPtr, uint sizeInBytes)
     {
-        UpdatePushConstantsBuffer(_graphicsPipeline, dataPtr, sizeInBytes);
+        UpdatePushConstantsBuffer(_graphicsPipeline!, dataPtr, sizeInBytes);
     }
 
     public void SetComputePushConstants(IntPtr dataPtr, uint sizeInBytes)
     {
-        UpdatePushConstantsBuffer(_computePipeline, dataPtr, sizeInBytes);
+        UpdatePushConstantsBuffer(_computePipeline!, dataPtr, sizeInBytes);
     }
 
     private void UpdatePushConstantsBuffer(OpenGLPipeline pipeline, IntPtr dataPtr, uint sizeInBytes)
@@ -888,7 +888,7 @@ internal unsafe class OpenGLCommandExecutor
         bool isNew)
     {
         OpenGLResourceSet glResourceSet = Util.AssertSubtype<ResourceSet, OpenGLResourceSet>(brsi.Set);
-        OpenGLPipeline pipeline = graphics ? _graphicsPipeline : _computePipeline;
+        OpenGLPipeline pipeline = graphics ? _graphicsPipeline! : _computePipeline!;
         uint ubBaseIndex = GetUniformBaseIndex(slot, graphics);
         uint ssboBaseIndex = GetShaderStorageBaseIndex(slot, graphics);
 
@@ -917,7 +917,7 @@ internal unsafe class OpenGLCommandExecutor
                     OpenGLBuffer glUB = Util.AssertSubtype<DeviceBuffer, OpenGLBuffer>(range.Buffer);
 
                     glUB.EnsureResourcesCreated();
-                    if (pipeline.GetUniformBindingForSlot(slot, element, out OpenGLUniformBinding uniformBindingInfo))
+                    if (pipeline.GetUniformBindingForSlot(slot, element, out OpenGLUniformBinding? uniformBindingInfo))
                     {
                         if (range.SizeInBytes < uniformBindingInfo.BlockSize)
                         {
@@ -949,7 +949,7 @@ internal unsafe class OpenGLCommandExecutor
                     OpenGLBuffer glBuffer = Util.AssertSubtype<DeviceBuffer, OpenGLBuffer>(range.Buffer);
 
                     glBuffer.EnsureResourcesCreated();
-                    if (pipeline.GetStorageBufferBindingForSlot(slot, element, out OpenGLShaderStorageBinding shaderStorageBinding))
+                    if (pipeline.GetStorageBufferBindingForSlot(slot, element, out OpenGLShaderStorageBinding? shaderStorageBinding))
                     {
                         if (_backend == GraphicsBackend.OpenGL)
                         {
@@ -1086,7 +1086,7 @@ internal unsafe class OpenGLCommandExecutor
 
     private uint GetUniformBaseIndex(uint slot, bool graphics)
     {
-        OpenGLPipeline pipeline = graphics ? _graphicsPipeline : _computePipeline;
+        OpenGLPipeline pipeline = graphics ? _graphicsPipeline! : _computePipeline!;
         uint ret = 0;
         for (uint i = 0; i < slot; i++)
         {
@@ -1098,7 +1098,7 @@ internal unsafe class OpenGLCommandExecutor
 
     private uint GetShaderStorageBaseIndex(uint slot, bool graphics)
     {
-        OpenGLPipeline pipeline = graphics ? _graphicsPipeline : _computePipeline;
+        OpenGLPipeline pipeline = graphics ? _graphicsPipeline! : _computePipeline!;
         uint ret = 0;
         for (uint i = 0; i < slot; i++)
         {
@@ -1115,7 +1115,7 @@ internal unsafe class OpenGLCommandExecutor
             _gl.ScissorIndexed(
                 index,
                 (int)x,
-                (int)(_fb.Height - (int)height - y),
+                (int)(_fb!.Height - (int)height - y),
                 width,
                 height);
             CheckLastError();
@@ -1126,7 +1126,7 @@ internal unsafe class OpenGLCommandExecutor
             {
                 _gl.Scissor(
                     (int)x,
-                    (int)(_fb.Height - (int)height - y),
+                    (int)(_fb!.Height - (int)height - y),
                     width,
                     height);
                 CheckLastError();
@@ -1153,7 +1153,7 @@ internal unsafe class OpenGLCommandExecutor
         if (_backend == GraphicsBackend.OpenGL)
         {
             float left = viewport.X;
-            float bottom = _fb.Height - (viewport.Y + viewport.Height);
+            float bottom = _fb!.Height - (viewport.Y + viewport.Height);
 
             _gl.ViewportIndexed(index, left, bottom, viewport.Width, viewport.Height);
             CheckLastError();

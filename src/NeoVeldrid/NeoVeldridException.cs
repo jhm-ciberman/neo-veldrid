@@ -18,7 +18,7 @@ public class NeoVeldridException : Exception
     /// Constructs a new NeoVeldridexception with the given message.
     /// </summary>
     /// <param name="message">The exception message.</param>
-    public NeoVeldridException(string message) : base(message)
+    public NeoVeldridException(string? message) : base(message)
     {
     }
 
@@ -27,7 +27,7 @@ public class NeoVeldridException : Exception
     /// </summary>
     /// <param name="message">The exception message.</param>
     /// <param name="innerException">The inner exception.</param>
-    public NeoVeldridException(string message, Exception innerException) : base(message, innerException)
+    public NeoVeldridException(string? message, Exception? innerException) : base(message, innerException)
     {
     }
 
@@ -39,7 +39,7 @@ public class NeoVeldridException : Exception
             : Describe(resource as DeviceResource);
     }
 
-    internal static string Describe(DeviceResource resource)
+    internal static string Describe(DeviceResource? resource)
     {
         string kind = resource switch
         {
@@ -49,7 +49,7 @@ public class NeoVeldridException : Exception
             Sampler => nameof(Sampler),
             _ => "resource",
         };
-        string name = resource?.Name;
+        string? name = resource?.Name;
         return string.IsNullOrEmpty(name) ? kind : $"{kind} '{name}'";
     }
 }

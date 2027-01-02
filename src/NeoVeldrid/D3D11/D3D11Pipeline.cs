@@ -7,11 +7,11 @@ namespace NeoVeldrid.D3D11;
 
 internal unsafe class D3D11Pipeline : Pipeline
 {
-    private string _name;
+    private string? _name;
     private bool _disposed;
 
     public ID3D11BlendState* BlendState { get; }
-    public float[] BlendFactor { get; }
+    public float[]? BlendFactor { get; }
     public ID3D11DepthStencilState* DepthStencilState { get; }
     public uint StencilReference { get; }
     public ID3D11RasterizerState* RasterizerState { get; }
@@ -24,14 +24,14 @@ internal unsafe class D3D11Pipeline : Pipeline
     public ID3D11PixelShader* PixelShader { get; }
     public ID3D11ComputeShader* ComputeShader { get; }
     public new D3D11ResourceLayout[] ResourceLayouts { get; }
-    public int[] VertexStrides { get; }
+    public int[]? VertexStrides { get; }
 
     public override bool IsComputePipeline { get; }
 
     public D3D11Pipeline(D3D11ResourceCache cache, ref GraphicsPipelineDescription description)
         : base(ref description)
     {
-        byte[] vsBytecode = null;
+        byte[]? vsBytecode = null;
         Shader[] stages = description.ShaderSet.Shaders;
         for (int i = 0; i < description.ShaderSet.Shaders.Length; i++)
         {
@@ -129,7 +129,7 @@ internal unsafe class D3D11Pipeline : Pipeline
         }
     }
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set => _name = value;

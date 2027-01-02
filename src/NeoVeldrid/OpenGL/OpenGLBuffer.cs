@@ -13,10 +13,10 @@ internal unsafe class OpenGLBuffer : DeviceBuffer, OpenGLDeferredResource
     private bool _dynamic;
     private bool _disposeRequested;
 
-    private string _name;
+    private string? _name;
     private bool _nameChanged;
 
-    public override string Name { get => _name; set { _name = value; _nameChanged = true; } }
+    public override string? Name { get => _name; set { _name = value; _nameChanged = true; } }
 
     public override uint SizeInBytes { get; }
     public override BufferUsage Usage { get; }

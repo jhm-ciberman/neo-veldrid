@@ -59,7 +59,7 @@ public readonly partial struct GraphicsApiVersion : IEquatable<GraphicsApiVersio
     /// <param name="versionString">The version string to parse (e.g. <c>"4.6.0 NVIDIA 551.23"</c>).</param>
     /// <param name="version">The parsed version, or <see cref="Unknown"/> if parsing fails.</param>
     /// <returns><see langword="true"/> if the string was parsed successfully; otherwise <see langword="false"/>.</returns>
-    public static bool TryParseGLVersion(string versionString, out GraphicsApiVersion version)
+    public static bool TryParseGLVersion(string? versionString, out GraphicsApiVersion version)
     {
         version = GraphicsApiVersion.Unknown;
 
@@ -95,7 +95,7 @@ public readonly partial struct GraphicsApiVersion : IEquatable<GraphicsApiVersio
 
     public override int GetHashCode() => HashCode.Combine(Major, Minor, Subminor, Patch);
 
-    public override bool Equals(object obj) => obj is GraphicsApiVersion && Equals((GraphicsApiVersion)obj);
+    public override bool Equals(object? obj) => obj is GraphicsApiVersion && Equals((GraphicsApiVersion)obj);
 
     public bool Equals(GraphicsApiVersion other)
     {

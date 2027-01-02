@@ -10,7 +10,7 @@ internal unsafe class D3D11Texture : Texture
 {
     private readonly ID3D11Device* _device;
     private ComPtr<ID3D11Resource> _deviceTexture;
-    private string _name;
+    private string? _name;
     private bool _disposed;
 
     public override uint Width { get; }
@@ -199,7 +199,7 @@ internal unsafe class D3D11Texture : Texture
         return new D3D11TextureView(d3d11GD, ref desc);
     }
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set

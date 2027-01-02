@@ -18,7 +18,7 @@ public abstract class Framebuffer : DeviceResource, IDisposable
     /// <summary>
     /// Gets the collection of color attachments associated with this instance. May be empty.
     /// </summary>
-    public virtual IReadOnlyList<FramebufferAttachment> ColorTargets { get; }
+    public virtual IReadOnlyList<FramebufferAttachment> ColorTargets { get; } = null!;
 
     /// <summary>
     /// Gets an <see cref="NeoVeldrid.OutputDescription"/> which describes the number and formats of the depth and color targets
@@ -87,7 +87,7 @@ public abstract class Framebuffer : DeviceResource, IDisposable
     /// A string identifying this instance. Can be used to differentiate between objects in graphics debuggers and other
     /// tools.
     /// </summary>
-    public abstract string Name { get; set; }
+    public abstract string? Name { get; set; }
 
     /// <summary>
     /// A bool indicating whether this instance has been disposed.

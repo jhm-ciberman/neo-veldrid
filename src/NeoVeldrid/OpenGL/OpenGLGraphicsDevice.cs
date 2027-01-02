@@ -9,6 +9,7 @@ using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Runtime.CompilerServices;
 
@@ -16,35 +17,35 @@ namespace NeoVeldrid.OpenGL;
 
 internal unsafe class OpenGLGraphicsDevice : GraphicsDevice
 {
-    private ResourceFactory _resourceFactory;
-    private string _deviceName;
-    private string _vendorName;
-    private string _version;
-    private string _shadingLanguageVersion;
+    private ResourceFactory _resourceFactory = null!;
+    private string _deviceName = null!;
+    private string _vendorName = null!;
+    private string _version = null!;
+    private string _shadingLanguageVersion = null!;
     private GraphicsApiVersion _apiVersion;
     private GraphicsBackend _backendType;
-    private GraphicsDeviceFeatures _features;
+    private GraphicsDeviceFeatures _features = null!;
     private uint _vao;
     private readonly ConcurrentQueue<OpenGLDeferredResource> _resourcesToDispose
         = new ConcurrentQueue<OpenGLDeferredResource>();
     private IntPtr _glContext;
     private bool _glContextDestroyed;
-    private Action<IntPtr> _makeCurrent;
-    private Func<IntPtr> _getCurrentContext;
-    private Action<IntPtr> _deleteContext;
-    private Action _swapBuffers;
-    private Action<bool> _setSyncToVBlank;
-    private OpenGLSwapchainFramebuffer _swapchainFramebuffer;
-    private OpenGLTextureSamplerManager _textureSamplerManager;
-    private OpenGLCommandExecutor _commandExecutor;
-    private DebugProc _debugMessageCallback;
-    public GL GL { get; private set; }
-    private OpenGLExtensions _extensions;
+    private Action<IntPtr> _makeCurrent = null!;
+    private Func<IntPtr> _getCurrentContext = null!;
+    private Action<IntPtr> _deleteContext = null!;
+    private Action _swapBuffers = null!;
+    private Action<bool> _setSyncToVBlank = null!;
+    private OpenGLSwapchainFramebuffer _swapchainFramebuffer = null!;
+    private OpenGLTextureSamplerManager _textureSamplerManager = null!;
+    private OpenGLCommandExecutor _commandExecutor = null!;
+    private DebugProc? _debugMessageCallback;
+    public GL GL { get; private set; } = null!;
+    private OpenGLExtensions _extensions = null!;
     private bool _isDepthRangeZeroToOne;
     private bool _debugActive;
 
     // EXT_debug_marker (GLES extension for GPU profiling tools like Xcode GPU debugger).
-    internal ExtDebugMarker _extDebugMarker;
+    internal ExtDebugMarker? _extDebugMarker;
 
     // Silk.NET maps GL.ClearDepth(float) to glClearDepthf (GL 4.1+ / GLES) and
     // GL.ClearDepth(double) to glClearDepth (desktop GL). Same for DepthRange.
@@ -64,7 +65,7 @@ internal unsafe class OpenGLGraphicsDevice : GraphicsDevice
         else
             GL.DepthRange((double)near, (double)far); // double overload -> glDepthRange
     }
-    private BackendInfoOpenGL _openglInfo;
+    private BackendInfoOpenGL _openglInfo = null!;
 
     private TextureSampleCount _maxColorTextureSamples;
     private uint _maxTextureSize;
@@ -74,8 +75,8 @@ internal unsafe class OpenGLGraphicsDevice : GraphicsDevice
     private uint _minSsboOffsetAlignment;
 
     private readonly StagingMemoryPool _stagingMemoryPool = new StagingMemoryPool();
-    private BlockingCollection<ExecutionThreadWorkItem> _workItems;
-    private ExecutionThread _executionThread;
+    private BlockingCollection<ExecutionThreadWorkItem> _workItems = null!;
+    private ExecutionThread _executionThread = null!;
     private readonly object _commandListDisposalLock = new object();
     private readonly Dictionary<OpenGLCommandList, int> _submittedCommandListCounts
         = new Dictionary<OpenGLCommandList, int>();
@@ -87,7 +88,7 @@ internal unsafe class OpenGLGraphicsDevice : GraphicsDevice
 
     private readonly object _resetEventsLock = new object();
     private readonly List<ManualResetEvent[]> _resetEvents = new List<ManualResetEvent[]>();
-    private Swapchain _mainSwapchain;
+    private Swapchain _mainSwapchain = null!;
 
     private bool _syncToVBlank;
 
@@ -111,7 +112,7 @@ internal unsafe class OpenGLGraphicsDevice : GraphicsDevice
 
     public OpenGLExtensions Extensions => _extensions;
 
-    public override Swapchain MainSwapchain => _mainSwapchain;
+    public override Swapchain? MainSwapchain => _mainSwapchain;
 
     public override bool SyncToVerticalBlank
     {
@@ -454,7 +455,7 @@ internal unsafe class OpenGLGraphicsDevice : GraphicsDevice
 
     private protected override void SubmitCommandsCore(
         CommandList cl,
-        Fence fence)
+        Fence? fence)
     {
         lock (_commandListDisposalLock)
         {
@@ -768,7 +769,7 @@ internal unsafe class OpenGLGraphicsDevice : GraphicsDevice
 
         try
         {
-            while (_resourcesToDispose.TryDequeue(out OpenGLDeferredResource resource))
+            while (_resourcesToDispose.TryDequeue(out OpenGLDeferredResource? resource))
             {
                 resource.DestroyGLResources();
             }
@@ -826,7 +827,7 @@ internal unsafe class OpenGLGraphicsDevice : GraphicsDevice
         _executionThread.Terminate();
     }
 
-    public override bool GetOpenGLInfo(out BackendInfoOpenGL info)
+    public override bool GetOpenGLInfo([NotNullWhen(true)] out BackendInfoOpenGL? info)
     {
         info = _openglInfo;
         return true;
@@ -896,7 +897,7 @@ internal unsafe class OpenGLGraphicsDevice : GraphicsDevice
                 {
                     case WorkItemType.ExecuteList:
                     {
-                        OpenGLCommandEntryList list = (OpenGLCommandEntryList)workItem.Object0;
+                        OpenGLCommandEntryList list = (OpenGLCommandEntryList)workItem.Object0!;
                         try
                         {
                             list.ExecuteAll(_gd._commandExecutor);
@@ -912,8 +913,8 @@ internal unsafe class OpenGLGraphicsDevice : GraphicsDevice
                     break;
                     case WorkItemType.Map:
                     {
-                        MappableResource resourceToMap = (MappableResource)workItem.Object0;
-                        ManualResetEventSlim mre = (ManualResetEventSlim)workItem.Object1;
+                        MappableResource resourceToMap = (MappableResource)workItem.Object0!;
+                        ManualResetEventSlim mre = (ManualResetEventSlim)workItem.Object1!;
 
                         MapParams* resultPtr = (MapParams*)Util.UnpackIntPtr(workItem.UInt0, workItem.UInt1);
 
@@ -932,7 +933,7 @@ internal unsafe class OpenGLGraphicsDevice : GraphicsDevice
                     break;
                     case WorkItemType.UpdateBuffer:
                     {
-                        DeviceBuffer updateBuffer = (DeviceBuffer)workItem.Object0;
+                        DeviceBuffer updateBuffer = (DeviceBuffer)workItem.Object0!;
                         uint offsetInBytes = workItem.UInt0;
                         StagingBlock stagingBlock = _gd.StagingMemoryPool.RetrieveById(workItem.UInt1);
 
@@ -946,7 +947,7 @@ internal unsafe class OpenGLGraphicsDevice : GraphicsDevice
                     }
                     break;
                     case WorkItemType.UpdateTexture:
-                        Texture texture = (Texture)workItem.Object0;
+                        Texture texture = (Texture)workItem.Object0!;
                         StagingMemoryPool pool = _gd.StagingMemoryPool;
                         StagingBlock argBlock = pool.RetrieveById(workItem.UInt0);
                         StagingBlock textureData = pool.RetrieveById(workItem.UInt1);
@@ -961,7 +962,7 @@ internal unsafe class OpenGLGraphicsDevice : GraphicsDevice
                         break;
                     case WorkItemType.GenericAction:
                     {
-                        ((Action)workItem.Object0)();
+                        ((Action)workItem.Object0!)();
                     }
                     break;
                     case WorkItemType.TerminateAction:
@@ -1019,13 +1020,13 @@ internal unsafe class OpenGLGraphicsDevice : GraphicsDevice
                         }
                         finally
                         {
-                            ((ManualResetEventSlim)workItem.Object0).Set();
+                            ((ManualResetEventSlim)workItem.Object0!).Set();
                         }
                     }
                     break;
                     case WorkItemType.InitializeResource:
                     {
-                        InitializeResourceInfo info = (InitializeResourceInfo)workItem.Object0;
+                        InitializeResourceInfo info = (InitializeResourceInfo)workItem.Object0!;
                         try
                         {
                             info.DeferredResource.EnsureResourcesCreated();
@@ -1521,8 +1522,8 @@ internal unsafe class OpenGLGraphicsDevice : GraphicsDevice
     private unsafe struct ExecutionThreadWorkItem
     {
         public readonly WorkItemType Type;
-        public readonly object Object0;
-        public readonly object Object1;
+        public readonly object? Object0;
+        public readonly object? Object1;
         public readonly uint UInt0;
         public readonly uint UInt1;
         public readonly uint UInt2;
@@ -1653,7 +1654,7 @@ internal unsafe class OpenGLGraphicsDevice : GraphicsDevice
     {
         public OpenGLDeferredResource DeferredResource;
         public ManualResetEventSlim ResetEvent;
-        public Exception Exception;
+        public Exception? Exception;
 
         public InitializeResourceInfo(OpenGLDeferredResource deferredResource, ManualResetEventSlim mre)
         {

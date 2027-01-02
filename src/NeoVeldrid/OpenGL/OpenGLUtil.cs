@@ -7,7 +7,7 @@ namespace NeoVeldrid.OpenGL;
 
 internal static class OpenGLUtil
 {
-    internal static GL GL;
+    internal static GL GL = null!;
     internal static bool HasGlObjectLabel;
 
     private static int? MaxLabelLength;
@@ -28,11 +28,11 @@ internal static class OpenGLUtil
         }
     }
 
-    internal static unsafe void SetObjectLabel(ObjectIdentifier identifier, uint target, string name)
+    internal static unsafe void SetObjectLabel(ObjectIdentifier identifier, uint target, string? name)
     {
         if (HasGlObjectLabel)
         {
-            int byteCount = Encoding.UTF8.GetByteCount(name);
+            int byteCount = Encoding.UTF8.GetByteCount(name!);
             if (MaxLabelLength == null)
             {
                 GL.GetInteger(GetPName.MaxLabelLength, out int maxLabelLength);
@@ -41,7 +41,7 @@ internal static class OpenGLUtil
             }
             if (byteCount >= MaxLabelLength)
             {
-                name = name.Substring(0, MaxLabelLength.Value - 4) + "...";
+                name = name!.Substring(0, MaxLabelLength.Value - 4) + "...";
                 byteCount = Encoding.UTF8.GetByteCount(name);
             }
 
@@ -51,7 +51,7 @@ internal static class OpenGLUtil
             fixed (char* namePtr = name)
             fixed (byte* utf8bytePtr = utf8bytes)
             {
-                int written = Encoding.UTF8.GetBytes(namePtr, name.Length, utf8bytePtr, byteCount);
+                int written = Encoding.UTF8.GetBytes(namePtr, name!.Length, utf8bytePtr, byteCount);
                 utf8bytePtr[written] = 0;
                 GL.ObjectLabel(identifier, target, (uint)byteCount, utf8bytePtr);
                 CheckLastError();

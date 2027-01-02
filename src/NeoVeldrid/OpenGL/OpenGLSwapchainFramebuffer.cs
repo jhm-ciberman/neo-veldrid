@@ -12,11 +12,11 @@ internal class OpenGLSwapchainFramebuffer : Framebuffer
     public override uint Height => _colorTexture.Height;
 
     public override OutputDescription OutputDescription { get; }
-    public override string Name { get; set; }
+    public override string? Name { get; set; }
     public override bool IsDisposed => _disposed;
 
     private readonly OpenGLPlaceholderTexture _colorTexture;
-    private readonly OpenGLPlaceholderTexture _depthTexture;
+    private readonly OpenGLPlaceholderTexture? _depthTexture;
 
     private readonly FramebufferAttachment[] _colorTargets;
     private readonly FramebufferAttachment? _depthTarget;
@@ -54,7 +54,7 @@ internal class OpenGLSwapchainFramebuffer : Framebuffer
             _depthTexture = new OpenGLPlaceholderTexture(
                 width,
                 height,
-                depthFormat.Value,
+                depthFormat!.Value,
                 TextureUsage.DepthStencil,
                 TextureSampleCount.Count1);
             _depthTarget = new FramebufferAttachment(_depthTexture, 0);

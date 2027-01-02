@@ -58,7 +58,7 @@ internal static class ValidationHelpers
         {
             case ResourceKind.UniformBuffer:
             {
-                if (!Util.GetDeviceBuffer(resource, out DeviceBuffer b)
+                if (!Util.GetDeviceBuffer(resource, out DeviceBuffer? b)
                     || (b.Usage & BufferUsage.UniformBuffer) == 0)
                 {
                     throw new NeoVeldridException(
@@ -69,7 +69,7 @@ internal static class ValidationHelpers
             }
             case ResourceKind.StructuredBufferReadOnly:
             {
-                if (!Util.GetDeviceBuffer(resource, out DeviceBuffer b)
+                if (!Util.GetDeviceBuffer(resource, out DeviceBuffer? b)
                     || (b.Usage & (BufferUsage.StructuredBufferReadOnly | BufferUsage.StructuredBufferReadWrite)) == 0)
                 {
                     throw new NeoVeldridException(
@@ -79,7 +79,7 @@ internal static class ValidationHelpers
             }
             case ResourceKind.StructuredBufferReadWrite:
             {
-                if (!Util.GetDeviceBuffer(resource, out DeviceBuffer b)
+                if (!Util.GetDeviceBuffer(resource, out DeviceBuffer? b)
                     || (b.Usage & BufferUsage.StructuredBufferReadWrite) == 0)
                 {
                     throw new NeoVeldridException(

@@ -8,7 +8,7 @@ internal unsafe class VkSampler : Sampler
     private readonly VkGraphicsDevice _gd;
     private readonly VkSamplerHandle _sampler;
     private bool _disposed;
-    private string _name;
+    private string? _name;
 
     public VkSamplerHandle DeviceSampler => _sampler;
 
@@ -46,7 +46,7 @@ internal unsafe class VkSampler : Sampler
         RefCount = new ResourceRefCount(DisposeCore);
     }
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set

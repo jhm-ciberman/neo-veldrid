@@ -8,7 +8,7 @@ namespace NeoVeldrid.D3D11;
 
 internal unsafe partial class D3D11Shader : Shader
 {
-    private string _name;
+    private string? _name;
 
     private ComPtr<ID3D11DeviceChild> _deviceShader;
     private bool _disposed;
@@ -165,7 +165,7 @@ internal unsafe partial class D3D11Shader : Shader
     private static partial int D3DCompile(
         void* pSrcData,
         nuint srcDataSize,
-        string pSourceName,
+        string? pSourceName,
         void* pDefines,
         void* pInclude,
         string pEntrypoint,
@@ -176,7 +176,7 @@ internal unsafe partial class D3D11Shader : Shader
         ID3D10Blob** ppErrorMsgs
     );
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set

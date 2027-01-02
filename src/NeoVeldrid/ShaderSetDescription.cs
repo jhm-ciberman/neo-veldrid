@@ -24,7 +24,7 @@ public struct ShaderSetDescription : IEquatable<ShaderSetDescription>
     /// <see cref="Pipeline"/>. Each element in this array describes a single ID-value pair, which will be matched with the
     /// constants specified in each <see cref="Shader"/>.
     /// </summary>
-    public SpecializationConstant[] Specializations;
+    public SpecializationConstant[]? Specializations;
 
     /// <summary>
     /// Constructs a new ShaderSetDescription.
@@ -57,7 +57,7 @@ public struct ShaderSetDescription : IEquatable<ShaderSetDescription>
     public ShaderSetDescription(
         VertexLayoutDescription[] vertexLayouts,
         Shader[] shaders,
-        SpecializationConstant[] specializations)
+        SpecializationConstant[]? specializations)
     {
         VertexLayouts = vertexLayouts;
         Shaders = shaders;

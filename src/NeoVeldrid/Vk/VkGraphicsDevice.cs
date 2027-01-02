@@ -7,6 +7,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -27,11 +28,11 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
 
     private Instance _instance;
     private PhysicalDevice _physicalDevice;
-    private string _deviceName;
-    private string _vendorName;
+    private string _deviceName = null!;
+    private string _vendorName = null!;
     private GraphicsApiVersion _apiVersion;
-    private string _driverName;
-    private string _driverInfo;
+    private string? _driverName;
+    private string _driverInfo = null!;
     private VkDeviceMemoryManager _memoryManager;
     private PhysicalDeviceProperties _physicalDeviceProperties;
     private PhysicalDeviceFeatures _physicalDeviceFeatures;
@@ -47,26 +48,26 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
     private PfnDebugReportCallbackEXT _debugCallbackFunc;
     private bool _debugMarkerEnabled;
     private bool _debugActive;
-    private vkDebugMarkerSetObjectNameEXT_t _setObjectNameDelegate;
-    private vkCmdDebugMarkerBeginEXT_t _markerBegin;
-    private vkCmdDebugMarkerEndEXT_t _markerEnd;
-    private vkCmdDebugMarkerInsertEXT_t _markerInsert;
+    private vkDebugMarkerSetObjectNameEXT_t? _setObjectNameDelegate;
+    private vkCmdDebugMarkerBeginEXT_t? _markerBegin;
+    private vkCmdDebugMarkerEndEXT_t? _markerEnd;
+    private vkCmdDebugMarkerInsertEXT_t? _markerInsert;
     private readonly ConcurrentDictionary<Format, Filter> _filters = new ConcurrentDictionary<Format, Filter>();
     private readonly BackendInfoVulkan _vulkanInfo;
 
-    private ExtDebugReport _extDebugReport;
-    private KhrSurface _khrSurface;
-    private KhrSwapchain _khrSwapchain;
+    private ExtDebugReport? _extDebugReport;
+    private KhrSurface _khrSurface = null!;
+    private KhrSwapchain _khrSwapchain = null!;
 
     private const int SharedCommandPoolCount = 4;
     private Stack<SharedCommandPool> _sharedGraphicsCommandPools = new Stack<SharedCommandPool>();
-    private VkDescriptorPoolManager _descriptorPoolManager;
+    private VkDescriptorPoolManager _descriptorPoolManager = null!;
     private bool _standardValidationSupported;
     private bool _khronosValidationSupported;
     private bool _standardClipYDirection;
-    private vkGetBufferMemoryRequirements2_t _getBufferMemoryRequirements2;
-    private vkGetImageMemoryRequirements2_t _getImageMemoryRequirements2;
-    private vkGetPhysicalDeviceProperties2_t _getPhysicalDeviceProperties2;
+    private vkGetBufferMemoryRequirements2_t? _getBufferMemoryRequirements2;
+    private vkGetImageMemoryRequirements2_t? _getImageMemoryRequirements2;
+    private vkGetPhysicalDeviceProperties2_t? _getPhysicalDeviceProperties2;
 
     // Staging Resources
     private const uint MinStagingBufferSize = 64;
@@ -99,11 +100,11 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
 
     public override bool IsDebugActive => _debugActive;
 
-    public override Swapchain MainSwapchain => _mainSwapchain;
+    public override Swapchain? MainSwapchain => _mainSwapchain;
 
     public override GraphicsDeviceFeatures Features { get; }
 
-    public override bool GetVulkanInfo(out BackendInfoVulkan info)
+    public override bool GetVulkanInfo([NotNullWhen(true)] out BackendInfoVulkan? info)
     {
         info = _vulkanInfo;
         return true;
@@ -117,22 +118,22 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
     public Queue GraphicsQueue => _graphicsQueue;
     public uint GraphicsQueueIndex => _graphicsQueueIndex;
     public uint PresentQueueIndex => _presentQueueIndex;
-    public string DriverName => _driverName;
+    public string? DriverName => _driverName;
     public string DriverInfo => _driverInfo;
     public VkDeviceMemoryManager MemoryManager => _memoryManager;
     public VkDescriptorPoolManager DescriptorPoolManager => _descriptorPoolManager;
-    public vkCmdDebugMarkerBeginEXT_t MarkerBegin => _markerBegin;
-    public vkCmdDebugMarkerEndEXT_t MarkerEnd => _markerEnd;
-    public vkCmdDebugMarkerInsertEXT_t MarkerInsert => _markerInsert;
-    public vkGetBufferMemoryRequirements2_t GetBufferMemoryRequirements2 => _getBufferMemoryRequirements2;
-    public vkGetImageMemoryRequirements2_t GetImageMemoryRequirements2 => _getImageMemoryRequirements2;
+    public vkCmdDebugMarkerBeginEXT_t? MarkerBegin => _markerBegin;
+    public vkCmdDebugMarkerEndEXT_t? MarkerEnd => _markerEnd;
+    public vkCmdDebugMarkerInsertEXT_t? MarkerInsert => _markerInsert;
+    public vkGetBufferMemoryRequirements2_t? GetBufferMemoryRequirements2 => _getBufferMemoryRequirements2;
+    public vkGetImageMemoryRequirements2_t? GetImageMemoryRequirements2 => _getImageMemoryRequirements2;
     public KhrSurface KhrSurface => _khrSurface;
     public KhrSwapchain KhrSwapchain => _khrSwapchain;
 
     private readonly object _submittedFencesLock = new object();
     private readonly ConcurrentQueue<VkFenceHandle> _availableSubmissionFences = new ConcurrentQueue<VkFenceHandle>();
     private readonly List<FenceSubmissionInfo> _submittedFences = new List<FenceSubmissionInfo>();
-    private readonly VkSwapchain _mainSwapchain;
+    private readonly VkSwapchain? _mainSwapchain;
 
     private readonly List<FixedUtf8String> _surfaceExtensions = new List<FixedUtf8String>();
 
@@ -204,7 +205,7 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
 
     public override ResourceFactory ResourceFactory { get; }
 
-    private protected override void SubmitCommandsCore(CommandList cl, Fence fence)
+    private protected override void SubmitCommandsCore(CommandList cl, Fence? fence)
     {
         SubmitCommandList(cl, 0, null, 0, null, fence);
     }
@@ -215,7 +216,7 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
         VkSemaphore* waitSemaphoresPtr,
         uint signalSemaphoreCount,
         VkSemaphore* signalSemaphoresPtr,
-        Fence fence)
+        Fence? fence)
     {
         VkCommandList vkCL = Util.AssertSubtype<CommandList, VkCommandList>(cl);
         CommandBuffer vkCB = vkCL.CommandBuffer;
@@ -225,13 +226,13 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
     }
 
     private void SubmitCommandBuffer(
-        VkCommandList vkCL,
+        VkCommandList? vkCL,
         CommandBuffer vkCB,
         uint waitSemaphoreCount,
         VkSemaphore* waitSemaphoresPtr,
         uint signalSemaphoreCount,
         VkSemaphore* signalSemaphoresPtr,
-        Fence fence)
+        Fence? fence)
     {
         CheckSubmittedFences();
 
@@ -251,7 +252,7 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
         VkFenceHandle submissionFence = default;
         if (useExtraFence)
         {
-            vkFence = Util.AssertSubtype<Fence, NeoVeldrid.Vk.VkFence>(fence).DeviceFence;
+            vkFence = Util.AssertSubtype<Fence, NeoVeldrid.Vk.VkFence>(fence!).DeviceFence;
             submissionFence = GetFreeSubmissionFence();
         }
         else
@@ -309,12 +310,12 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
         ReturnSubmissionFence(fence);
         lock (_stagingResourcesLock)
         {
-            if (_submittedStagingTextures.TryGetValue(completedCB, out VkTexture stagingTex))
+            if (_submittedStagingTextures.TryGetValue(completedCB, out VkTexture? stagingTex))
             {
                 _submittedStagingTextures.Remove(completedCB);
                 _availableStagingTextures.Add(stagingTex);
             }
-            if (_submittedStagingBuffers.TryGetValue(completedCB, out VkBuffer stagingBuffer))
+            if (_submittedStagingBuffers.TryGetValue(completedCB, out VkBuffer? stagingBuffer))
             {
                 _submittedStagingBuffers.Remove(completedCB);
                 if (stagingBuffer.SizeInBytes <= MaxStagingBufferSize)
@@ -326,7 +327,7 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
                     stagingBuffer.Dispose();
                 }
             }
-            if (_submittedSharedCommandPools.TryGetValue(completedCB, out SharedCommandPool sharedPool))
+            if (_submittedSharedCommandPools.TryGetValue(completedCB, out SharedCommandPool? sharedPool))
             {
                 _submittedSharedCommandPools.Remove(completedCB);
                 lock (_graphicsCommandPoolLock)
@@ -399,7 +400,7 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
         }
     }
 
-    internal void SetResourceName(DeviceResource resource, string name)
+    internal void SetResourceName(DeviceResource resource, string? name)
     {
         if (_debugMarkerEnabled)
         {
@@ -461,7 +462,7 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
         }
     }
 
-    private void SetDebugMarkerName(DebugReportObjectTypeEXT type, ulong target, string name)
+    private void SetDebugMarkerName(DebugReportObjectTypeEXT type, ulong target, string? name)
     {
         Debug.Assert(_setObjectNameDelegate != null);
 
@@ -469,11 +470,11 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
         nameInfo.ObjectType = type;
         nameInfo.Object = target;
 
-        int byteCount = Encoding.UTF8.GetByteCount(name);
+        int byteCount = Encoding.UTF8.GetByteCount(name!);
         byte* utf8Ptr = stackalloc byte[byteCount + 1];
         fixed (char* namePtr = name)
         {
-            Encoding.UTF8.GetBytes(namePtr, name.Length, utf8Ptr, byteCount);
+            Encoding.UTF8.GetBytes(namePtr, name!.Length, utf8Ptr, byteCount);
         }
         utf8Ptr[byteCount] = 0;
 
@@ -638,13 +639,13 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
 
         if (_vk.TryGetInstanceExtension(_instance, out _extDebugReport))
         {
-            Result result = _extDebugReport.CreateDebugReportCallback(_instance, in debugCallbackCI, null, out _debugCallbackHandle);
+            Result result = _extDebugReport!.CreateDebugReportCallback(_instance, in debugCallbackCI, null, out _debugCallbackHandle);
             CheckResult(result);
         }
     }
 
     // Stored validation error from the debug callback (cannot throw from unmanaged callback)
-    private static volatile string _lastValidationError;
+    private static volatile string? _lastValidationError;
 
     /// <summary>
     /// Checks if a Vulkan validation error was reported and throws if so.
@@ -652,7 +653,7 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
     /// </summary>
     internal static void FlushValidationErrors()
     {
-        string error = _lastValidationError;
+        string? error = _lastValidationError;
         if (error != null)
         {
             _lastValidationError = null;
@@ -941,7 +942,7 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
         return (IntPtr)_vk.GetInstanceProcAddr(_instance, utf8Ptr);
     }
 
-    internal T GetInstanceProcAddr<T>(string name)
+    internal T? GetInstanceProcAddr<T>(string name)
     {
         IntPtr funcPtr = GetInstanceProcAddr(name);
         if (funcPtr != IntPtr.Zero)
@@ -965,7 +966,7 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
         return (IntPtr)_vk.GetDeviceProcAddr(_device, utf8Ptr);
     }
 
-    private T GetDeviceProcAddr<T>(string name)
+    private T? GetDeviceProcAddr<T>(string name)
     {
         IntPtr funcPtr = GetDeviceProcAddr(name);
         if (funcPtr != IntPtr.Zero)
@@ -1251,7 +1252,7 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
     private protected override void UpdateBufferCore(DeviceBuffer buffer, uint bufferOffsetInBytes, IntPtr source, uint sizeInBytes)
     {
         VkBuffer vkBuffer = Util.AssertSubtype<DeviceBuffer, VkBuffer>(buffer);
-        VkBuffer copySrcVkBuffer = null;
+        VkBuffer? copySrcVkBuffer = null;
         IntPtr mappedPtr;
         byte* destPtr;
         bool isPersistentMapped = vkBuffer.Memory.IsPersistentMapped;
@@ -1279,7 +1280,7 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
                 DstOffset = bufferOffsetInBytes,
                 Size = sizeInBytes
             };
-            _vk.CmdCopyBuffer(cb, copySrcVkBuffer.DeviceBuffer, vkBuffer.DeviceBuffer, 1, in copyRegion);
+            _vk.CmdCopyBuffer(cb, copySrcVkBuffer!.DeviceBuffer, vkBuffer.DeviceBuffer, 1, in copyRegion);
 
             lock (_stagingResourcesLock)
             {
@@ -1291,7 +1292,7 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
 
     private SharedCommandPool GetFreeCommandPool()
     {
-        SharedCommandPool sharedPool = null;
+        SharedCommandPool? sharedPool = null;
         lock (_graphicsCommandPoolLock)
         {
             if (_sharedGraphicsCommandPools.Count > 0)
@@ -1642,9 +1643,9 @@ internal unsafe class VkGraphicsDevice : GraphicsDevice
     private struct FenceSubmissionInfo
     {
         public VkFenceHandle Fence;
-        public VkCommandList CommandList;
+        public VkCommandList? CommandList;
         public CommandBuffer CommandBuffer;
-        public FenceSubmissionInfo(VkFenceHandle fence, VkCommandList commandList, CommandBuffer commandBuffer)
+        public FenceSubmissionInfo(VkFenceHandle fence, VkCommandList? commandList, CommandBuffer commandBuffer)
         {
             Fence = fence;
             CommandList = commandList;

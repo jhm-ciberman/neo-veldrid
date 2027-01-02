@@ -30,29 +30,29 @@ internal unsafe class VkCommandList : CommandList
     private readonly List<VkTexture> _preDrawSampledImages = new List<VkTexture>();
 
     // Graphics State
-    private VkFramebufferBase _currentFramebuffer;
+    private VkFramebufferBase? _currentFramebuffer;
     private bool _currentFramebufferEverActive;
     private RenderPass _activeRenderPass;
-    private VkPipeline _currentGraphicsPipeline;
+    private VkPipeline? _currentGraphicsPipeline;
     private BoundResourceSetInfo[] _currentGraphicsResourceSets = Array.Empty<BoundResourceSetInfo>();
-    private bool[] _graphicsResourceSetsChanged;
+    private bool[] _graphicsResourceSetsChanged = null!;
     private PushConstantsState _graphicsPushConstants;
 
     private bool _newFramebuffer; // Render pass cycle state
 
     // Compute State
-    private VkPipeline _currentComputePipeline;
+    private VkPipeline? _currentComputePipeline;
     private BoundResourceSetInfo[] _currentComputeResourceSets = Array.Empty<BoundResourceSetInfo>();
-    private bool[] _computeResourceSetsChanged;
+    private bool[] _computeResourceSetsChanged = null!;
     private PushConstantsState _computePushConstants;
     private bool _computeWritesPending;
-    private string _name;
+    private string? _name;
 
     private readonly object _commandBufferListLock = new object();
     private readonly Queue<CommandBuffer> _availableCommandBuffers = new Queue<CommandBuffer>();
     private readonly List<CommandBuffer> _submittedCommandBuffers = new List<CommandBuffer>();
 
-    private StagingResourceInfo _currentStagingInfo;
+    private StagingResourceInfo _currentStagingInfo = null!;
     private readonly object _stagingLock = new object();
     private readonly Dictionary<CommandBuffer, StagingResourceInfo> _submittedStagingInfos = new Dictionary<CommandBuffer, StagingResourceInfo>();
     private readonly List<StagingResourceInfo> _availableStagingInfos = new List<StagingResourceInfo>();
@@ -119,7 +119,7 @@ internal unsafe class VkCommandList : CommandList
         {
             _submittedStagingInfos.Add(cb, _currentStagingInfo);
         }
-        _currentStagingInfo = null;
+        _currentStagingInfo = null!;
     }
 
     public void CommandBufferCompleted(CommandBuffer completedCB)
@@ -140,7 +140,7 @@ internal unsafe class VkCommandList : CommandList
 
         lock (_stagingLock)
         {
-            if (_submittedStagingInfos.Remove(completedCB, out StagingResourceInfo info))
+            if (_submittedStagingInfos.Remove(completedCB, out StagingResourceInfo? info))
             {
                 RecycleStagingInfo(info);
             }
@@ -206,7 +206,7 @@ internal unsafe class VkCommandList : CommandList
                 ClearValue = clearValue
             };
 
-            Texture colorTex = _currentFramebuffer.ColorTargets[(int)index].Target;
+            Texture colorTex = _currentFramebuffer!.ColorTargets[(int)index].Target;
             ClearRect clearRect = new ClearRect
             {
                 BaseArrayLayer = 0,
@@ -233,7 +233,7 @@ internal unsafe class VkCommandList : CommandList
 
         if (_activeRenderPass.Handle != default)
         {
-            ImageAspectFlags aspect = FormatHelpers.IsStencilFormat(_currentFramebuffer.DepthTarget.Value.Target.Format)
+            ImageAspectFlags aspect = FormatHelpers.IsStencilFormat(_currentFramebuffer!.DepthTarget!.Value.Target.Format)
                 ? ImageAspectFlags.DepthBit | ImageAspectFlags.StencilBit
                 : ImageAspectFlags.DepthBit;
             ClearAttachment clearAttachment = new ClearAttachment
@@ -306,7 +306,7 @@ internal unsafe class VkCommandList : CommandList
         FlushNewResourceSets(
             _currentGraphicsResourceSets,
             _graphicsResourceSetsChanged,
-            _currentGraphicsPipeline.ResourceSetCount,
+            _currentGraphicsPipeline!.ResourceSetCount,
             PipelineBindPoint.Graphics,
             _currentGraphicsPipeline.PipelineLayout);
 
@@ -324,7 +324,7 @@ internal unsafe class VkCommandList : CommandList
         PipelineBindPoint bindPoint,
         Silk.NET.Vulkan.PipelineLayout pipelineLayout)
     {
-        VkPipeline pipeline = bindPoint == PipelineBindPoint.Graphics ? _currentGraphicsPipeline : _currentComputePipeline;
+        VkPipeline pipeline = bindPoint == PipelineBindPoint.Graphics ? _currentGraphicsPipeline! : _currentComputePipeline!;
 
         DescriptorSet* descriptorSets = stackalloc DescriptorSet[(int)resourceSetCount];
         uint* dynamicOffsets = stackalloc uint[pipeline.DynamicOffsetsCount];
@@ -405,7 +405,7 @@ internal unsafe class VkCommandList : CommandList
             PipelineStageFlags.DrawIndirectBit | PipelineStageFlags.ComputeShaderBit,
             AccessFlags.IndirectCommandReadBit | AccessFlags.UniformReadBit | AccessFlags.ShaderReadBit);
 
-        for (uint currentSlot = 0; currentSlot < _currentComputePipeline.ResourceSetCount; currentSlot++)
+        for (uint currentSlot = 0; currentSlot < _currentComputePipeline!.ResourceSetCount; currentSlot++)
         {
             VkResourceSet vkSet = Util.AssertSubtype<ResourceSet, VkResourceSet>(
                 _currentComputeResourceSets[currentSlot].Set);
@@ -528,7 +528,7 @@ internal unsafe class VkCommandList : CommandList
         if (_activeRenderPass.Handle != default)
         {
             EndCurrentRenderPass();
-            _currentFramebuffer.TransitionToFinalLayout(_cb);
+            _currentFramebuffer!.TransitionToFinalLayout(_cb);
         }
 
         _gd.Vk.EndCommandBuffer(_cb);
@@ -673,7 +673,7 @@ internal unsafe class VkCommandList : CommandList
     {
         Debug.Assert(_activeRenderPass.Handle != default);
         _gd.Vk.CmdEndRenderPass(_cb);
-        _currentFramebuffer.TransitionToIntermediateLayout(_cb);
+        _currentFramebuffer!.TransitionToIntermediateLayout(_cb);
         _activeRenderPass = default;
 
         // Place a barrier between RenderPasses, so that color / depth outputs
@@ -1326,7 +1326,7 @@ internal unsafe class VkCommandList : CommandList
             0, null);
     }
 
-    public override string Name
+    public override string? Name
     {
         get => _name;
         set
@@ -1340,7 +1340,7 @@ internal unsafe class VkCommandList : CommandList
     {
         lock (_stagingLock)
         {
-            VkBuffer ret = null;
+            VkBuffer? ret = null;
             foreach (VkBuffer buffer in _availableStagingBuffers)
             {
                 if (buffer.SizeInBytes >= size)
@@ -1363,7 +1363,7 @@ internal unsafe class VkCommandList : CommandList
 
     private protected override void PushDebugGroupCore(string name)
     {
-        vkCmdDebugMarkerBeginEXT_t func = _gd.MarkerBegin;
+        vkCmdDebugMarkerBeginEXT_t? func = _gd.MarkerBegin;
         if (func == null) { return; }
 
         DebugMarkerMarkerInfoEXT markerInfo = new DebugMarkerMarkerInfoEXT { SType = StructureType.DebugMarkerMarkerInfoExt };
@@ -1383,7 +1383,7 @@ internal unsafe class VkCommandList : CommandList
 
     private protected override void PopDebugGroupCore()
     {
-        vkCmdDebugMarkerEndEXT_t func = _gd.MarkerEnd;
+        vkCmdDebugMarkerEndEXT_t? func = _gd.MarkerEnd;
         if (func == null) { return; }
 
         func(_cb);
@@ -1391,7 +1391,7 @@ internal unsafe class VkCommandList : CommandList
 
     private protected override void InsertDebugMarkerCore(string name)
     {
-        vkCmdDebugMarkerInsertEXT_t func = _gd.MarkerInsert;
+        vkCmdDebugMarkerInsertEXT_t? func = _gd.MarkerInsert;
         if (func == null) { return; }
 
         DebugMarkerMarkerInfoEXT markerInfo = new DebugMarkerMarkerInfoEXT { SType = StructureType.DebugMarkerMarkerInfoExt };
