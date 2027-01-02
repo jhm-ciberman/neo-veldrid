@@ -17,7 +17,7 @@ public static class InputTracker
 
     public static Vector2 MousePosition;
     public static Vector2 MouseDelta;
-    public static InputSnapshot FrameSnapshot { get; private set; }
+    public static InputSnapshot FrameSnapshot { get; private set; } = null!;
 
     public static bool GetKey(Key key)
     {

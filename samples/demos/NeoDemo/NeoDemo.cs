@@ -26,9 +26,9 @@ public class NeoDemo
     private static double _desiredFrameLengthSeconds = 1.0 / 60.0;
     private static bool _limitFrameRate = false;
     private static FrameTimeAverager _fta = new FrameTimeAverager(0.666);
-    private CommandList _frameCommands;
+    private CommandList _frameCommands = null!;
 
-    private event Action<int, int> _resizeHandled;
+    private event Action<int, int>? _resizeHandled;
 
     private readonly string[] _msaaOptions = new string[] { "Off", "2x", "4x", "8x", "16x", "32x" };
     private int _msaaOption = 0;
@@ -42,7 +42,7 @@ public class NeoDemo
     private readonly Dictionary<string, ImageSharpTexture> _textures = new Dictionary<string, ImageSharpTexture>();
     private bool _colorSrgb = true;
     private FullScreenQuad _fsq;
-    public static RenderDoc _renderDoc;
+    public static RenderDoc? _renderDoc;
     private bool _showImguiDemo;
 
     public NeoDemo()
@@ -60,7 +60,7 @@ public class NeoDemo
 #if DEBUG
         gdOptions.Debug = true;
 #endif
-        string backendEnv = Environment.GetEnvironmentVariable("NEOVELDRID_BACKEND");
+        string? backendEnv = Environment.GetEnvironmentVariable("NEOVELDRID_BACKEND");
         GraphicsBackend backend = string.IsNullOrEmpty(backendEnv)
             ? GraphicsDevice.GetPlatformDefaultBackend()
             : backendEnv.ToLowerInvariant() switch
@@ -142,9 +142,9 @@ public class NeoDemo
             {
                 Vector3 scale = new Vector3(0.1f);
                 ConstructedMeshInfo mesh = atriumFile.GetMesh(group);
-                MaterialDefinition materialDef = atriumMtls.Definitions[mesh.MaterialName];
-                ImageSharpTexture overrideTextureData = null;
-                ImageSharpTexture alphaTexture = null;
+                MaterialDefinition materialDef = atriumMtls.Definitions[mesh.MaterialName!];
+                ImageSharpTexture? overrideTextureData = null;
+                ImageSharpTexture? alphaTexture = null;
                 MaterialPropsAndBuffer materialProps = CommonMaterials.Brick;
                 if (materialDef.DiffuseTexture != null)
                 {
@@ -184,7 +184,7 @@ public class NeoDemo
 
     private ImageSharpTexture LoadTexture(string texturePath, bool mipmap) // Plz don't call this with the same texturePath and different mipmap values.
     {
-        if (!_textures.TryGetValue(texturePath, out ImageSharpTexture tex))
+        if (!_textures.TryGetValue(texturePath, out ImageSharpTexture? tex))
         {
             tex = new ImageSharpTexture(texturePath, mipmap, true);
             _textures.Add(texturePath, tex);
@@ -195,8 +195,8 @@ public class NeoDemo
 
     private void AddTexturedMesh(
         MeshData meshData,
-        ImageSharpTexture texData,
-        ImageSharpTexture alphaTexData,
+        ImageSharpTexture? texData,
+        ImageSharpTexture? alphaTexData,
         MaterialPropsAndBuffer materialProps,
         Vector3 position,
         Quaternion rotation,

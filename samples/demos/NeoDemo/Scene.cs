@@ -222,9 +222,10 @@ public class Scene
         cl.PopDebugGroup();
 
         cl.PushDebugGroup("Swapchain Pass");
-        cl.SetFramebuffer(gd.SwapchainFramebuffer);
-        fbWidth = gd.SwapchainFramebuffer.Width;
-        fbHeight = gd.SwapchainFramebuffer.Height;
+        Framebuffer swapchainFramebuffer = gd.SwapchainFramebuffer!;
+        cl.SetFramebuffer(swapchainFramebuffer);
+        fbWidth = swapchainFramebuffer.Width;
+        fbHeight = swapchainFramebuffer.Height;
         cl.SetFullViewports();
         Render(gd, cl, sc, RenderPasses.SwapchainOutput, new BoundingFrustum(), _camera.Position, _renderQueues[0], _cullableStage[0], _renderableStage[0], null, false);
         cl.PopDebugGroup();
@@ -393,9 +394,10 @@ public class Scene
         cl.SetScissorRect(1, 0, 0, fbWidth, fbHeight);
         Render(gd, cl, sc, RenderPasses.Duplicator, new BoundingFrustum(), _camera.Position, _renderQueues[0], _cullableStage[0], _renderableStage[0], null, false);
 
-        cl.SetFramebuffer(gd.SwapchainFramebuffer);
-        fbWidth = gd.SwapchainFramebuffer.Width;
-        fbHeight = gd.SwapchainFramebuffer.Height;
+        Framebuffer swapchainFramebuffer = gd.SwapchainFramebuffer!;
+        cl.SetFramebuffer(swapchainFramebuffer);
+        fbWidth = swapchainFramebuffer.Width;
+        fbHeight = swapchainFramebuffer.Height;
         cl.SetViewport(0, new Viewport(0, 0, fbWidth, fbHeight, 0, 1));
         cl.SetScissorRect(0, 0, 0, fbWidth, fbHeight);
         Render(gd, cl, sc, RenderPasses.SwapchainOutput, new BoundingFrustum(), _camera.Position, _renderQueues[0], _cullableStage[0], _renderableStage[0], null, false);
@@ -502,7 +504,7 @@ public class Scene
         RenderQueue renderQueue,
         List<CullRenderable> cullRenderableList,
         List<Renderable> renderableList,
-        Comparer<RenderItemIndex> comparer,
+        Comparer<RenderItemIndex>? comparer,
         bool threaded)
     {
         renderQueue.Clear();
@@ -569,7 +571,7 @@ public class Scene
     }
 
     private static Func<RenderPasses, Func<CullRenderable, bool>> s_createFilterFunc = rp => CreateFilter(rp);
-    private CommandList _resourceUpdateCL;
+    private CommandList _resourceUpdateCL = null!;
 
     private Func<CullRenderable, bool> GetFilter(RenderPasses passes)
     {

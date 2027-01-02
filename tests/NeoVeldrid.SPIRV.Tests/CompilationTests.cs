@@ -248,7 +248,7 @@ void main() {{ OutColor = Draw.Color; }}
     [InlineData("shaders/José.vert", "shaders/José.vert")]
     [InlineData(null, null)]
     [InlineData("", null)]
-    public void GlslErrors_ReportsFileName(string fileName, string expected)
+    public void GlslErrors_ReportsFileName(string? fileName, string? expected)
     {
         SpirvCompilationException ex = CompileInvalidGlsl("#version 450\nvoid main() { float a = x; }\n", fileName);
 
@@ -283,7 +283,7 @@ void main() {{ OutColor = Draw.Color; }}
         Assert.Empty(new SpirvCompilationException("message").Errors);
     }
 
-    private static SpirvCompilationException CompileInvalidGlsl(string source, string fileName = "Vertex")
+    private static SpirvCompilationException CompileInvalidGlsl(string source, string? fileName = "Vertex")
     {
         return Assert.Throws<SpirvCompilationException>(() =>
             SpirvCompilation.CompileGlslToSpirv(source, fileName, ShaderStages.Vertex, new GlslCompileOptions()));

@@ -110,8 +110,8 @@ public class SwapchainRegressionTests
             preferStandardClipSpaceYDirection: false,
             swapchainSrgbFormat: true);
 
-        Sdl2Window window = null;
-        GraphicsDevice gd = null;
+        Sdl2Window? window = null;
+        GraphicsDevice? gd = null;
         try
         {
             (window, gd) = MainThread.Invoke(() =>
@@ -120,7 +120,7 @@ public class SwapchainRegressionTests
                 return (w, d);
             });
 
-            PixelFormat colorFormat = gd.MainSwapchain.Framebuffer.ColorTargets[0].Target.Format;
+            PixelFormat colorFormat = gd.MainSwapchain!.Framebuffer.ColorTargets[0].Target.Format;
 
             Assert.Equal(PixelFormat.B8_G8_R8_A8_UNorm_SRgb, colorFormat);
         }

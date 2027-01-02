@@ -25,8 +25,8 @@ public class Camera
     private float _windowWidth;
     private float _windowHeight;
 
-    public event Action<Matrix4x4> ProjectionChanged;
-    public event Action<Matrix4x4> ViewChanged;
+    public event Action<Matrix4x4>? ProjectionChanged;
+    public event Action<Matrix4x4>? ViewChanged;
 
     public Camera(float width, float height)
     {

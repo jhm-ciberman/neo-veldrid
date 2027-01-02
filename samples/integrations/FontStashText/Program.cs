@@ -10,9 +10,9 @@ namespace FontStashText;
 
 internal class Program
 {
-    private static Sdl2Window _window;
-    private static GraphicsDevice _graphicsDevice;
-    private static CommandList _commandList;
+    private static Sdl2Window _window = null!;
+    private static GraphicsDevice _graphicsDevice = null!;
+    private static CommandList _commandList = null!;
 
     static void Main(string[] args)
     {
@@ -22,7 +22,7 @@ internal class Program
             PreferDepthRangeZeroToOne = true,
         };
 
-        string backendEnv = Environment.GetEnvironmentVariable("NEOVELDRID_BACKEND");
+        string? backendEnv = Environment.GetEnvironmentVariable("NEOVELDRID_BACKEND");
         GraphicsBackend backend = string.IsNullOrEmpty(backendEnv)
             ? GraphicsDevice.GetPlatformDefaultBackend()
             : backendEnv.ToLowerInvariant() switch
@@ -58,7 +58,7 @@ internal class Program
             _window.PumpEvents();
 
             _commandList.Begin();
-            _commandList.SetFramebuffer(_graphicsDevice.SwapchainFramebuffer);
+            _commandList.SetFramebuffer(_graphicsDevice.SwapchainFramebuffer!);
             _commandList.ClearColorTarget(0, RgbaFloat.CornflowerBlue);
 
             fontRenderer.Begin(_commandList, _window.Width, _window.Height);
@@ -68,7 +68,7 @@ internal class Program
 
             _commandList.End();
             _graphicsDevice.SubmitCommands(_commandList);
-            _graphicsDevice.SwapBuffers(_graphicsDevice.MainSwapchain);
+            _graphicsDevice.SwapBuffers();
         }
 
         fontRenderer.Dispose();

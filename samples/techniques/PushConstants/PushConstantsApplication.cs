@@ -11,12 +11,12 @@ public class PushConstantsApplication : SampleApplication
 {
     private const int GridSize = 20;
 
-    private DeviceBuffer _viewProjectionBuffer;
-    private DeviceBuffer _vertexBuffer;
-    private DeviceBuffer _indexBuffer;
-    private Pipeline _pipeline;
-    private ResourceSet _viewProjectionSet;
-    private CommandList _cl;
+    private DeviceBuffer _viewProjectionBuffer = null!;
+    private DeviceBuffer _vertexBuffer = null!;
+    private DeviceBuffer _indexBuffer = null!;
+    private Pipeline _pipeline = null!;
+    private ResourceSet _viewProjectionSet = null!;
+    private CommandList _cl = null!;
     private float _time;
 
     public PushConstantsApplication(ApplicationWindow window) : base(window) { }

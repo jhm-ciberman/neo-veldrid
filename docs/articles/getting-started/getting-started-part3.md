@@ -27,7 +27,7 @@ _commandList.Begin();
 Before we can issue a Draw command, we need to set a [Framebuffer](xref:NeoVeldrid.Framebuffer).
 
 ```C#
-_commandList.SetFramebuffer(_graphicsDevice.SwapchainFramebuffer);
+_commandList.SetFramebuffer(_graphicsDevice.SwapchainFramebuffer!);
 ```
 
 A Framebuffer is a device resource which controls where the rendered outputs go. The [SwapchainFramebuffer](xref:NeoVeldrid.GraphicsDevice#NeoVeldrid_GraphicsDevice_SwapchainFramebuffer) is the application's main Framebuffer. It can be used to draw directly into the application's view.

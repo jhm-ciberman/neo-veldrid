@@ -30,8 +30,8 @@ public class Camera : IUpdateable
     private float _windowHeight;
     private Sdl2Window _window;
 
-    public event Action<Matrix4x4> ProjectionChanged;
-    public event Action<Matrix4x4> ViewChanged;
+    public event Action<Matrix4x4>? ProjectionChanged;
+    public event Action<Matrix4x4>? ViewChanged;
 
     public Camera(GraphicsDevice gd, Sdl2Window window)
     {

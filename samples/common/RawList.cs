@@ -182,7 +182,7 @@ public class RawList<T> : IEnumerable<T>
         return signedIndex != -1;
     }
 
-    public void Sort() => Sort(null);
+    public void Sort() => Sort(Comparer<T>.Default);
 
     public void Sort(IComparer<T> comparer)
     {
@@ -219,7 +219,7 @@ public class RawList<T> : IEnumerable<T>
     {
         _count -= 1;
         Array.Copy(_items, (int)index + 1, _items, (int)index, (int)(_count - index));
-        _items[_count] = default(T);
+        _items[_count] = default!;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -266,7 +266,7 @@ public class RawList<T> : IEnumerable<T>
         }
 
         public readonly T Current => _list._items[_currentIndex];
-        readonly object IEnumerator.Current => Current;
+        readonly object? IEnumerator.Current => Current;
 
         public bool MoveNext()
         {

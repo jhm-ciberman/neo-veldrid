@@ -7,7 +7,7 @@ public abstract class BinaryAssetProcessor
     public abstract object Process(Stream stream, string extension);
 }
 
-public abstract class BinaryAssetProcessor<T> : BinaryAssetProcessor
+public abstract class BinaryAssetProcessor<T> : BinaryAssetProcessor where T : notnull
 {
     public override object Process(Stream stream, string extension) => ProcessT(stream, extension);
 

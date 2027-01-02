@@ -31,7 +31,7 @@ public struct RenderOrderKey : IComparable<RenderOrderKey>, IComparable
         return Value.CompareTo(other.Value);
     }
 
-    readonly int IComparable.CompareTo(object obj)
+    readonly int IComparable.CompareTo(object? obj)
     {
         return Value.CompareTo(obj);
     }

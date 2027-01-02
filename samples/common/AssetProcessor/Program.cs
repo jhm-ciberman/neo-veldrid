@@ -44,7 +44,7 @@ class Program
                 return -1;
             }
 
-            if (!s_assetProcessors.TryGetValue(extension, out BinaryAssetProcessor processor))
+            if (!s_assetProcessors.TryGetValue(extension, out BinaryAssetProcessor? processor))
             {
                 Console.Error.WriteLine($"Unable to process asset with extension {extension}.");
                 return -1;
@@ -57,7 +57,7 @@ class Program
             }
 
             Type assetType = processedAsset.GetType();
-            if (!s_assetSerializers.TryGetValue(assetType, out BinaryAssetSerializer serializer))
+            if (!s_assetSerializers.TryGetValue(assetType, out BinaryAssetSerializer? serializer))
             {
                 Console.Error.WriteLine($"Unable to serialize asset of type {assetType}.");
                 return -1;

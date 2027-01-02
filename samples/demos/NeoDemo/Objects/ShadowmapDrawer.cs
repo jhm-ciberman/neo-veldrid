@@ -12,12 +12,12 @@ public class ShadowmapDrawer : Renderable
     private readonly Func<Sdl2Window> _windowGetter;
     private readonly DisposeCollector _disposeCollector = new DisposeCollector();
 
-    private DeviceBuffer _vb;
-    private DeviceBuffer _ib;
-    private DeviceBuffer _orthographicBuffer;
-    private DeviceBuffer _sizeInfoBuffer;
-    private Pipeline _pipeline;
-    private ResourceSet _resourceSet;
+    private DeviceBuffer _vb = null!;
+    private DeviceBuffer _ib = null!;
+    private DeviceBuffer _orthographicBuffer = null!;
+    private DeviceBuffer _sizeInfoBuffer = null!;
+    private Pipeline _pipeline = null!;
+    private ResourceSet _resourceSet = null!;
 
     private Vector2 _position;
     private Vector2 _size = new Vector2(100, 100);

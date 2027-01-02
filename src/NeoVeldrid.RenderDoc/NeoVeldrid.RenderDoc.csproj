@@ -3,7 +3,6 @@
     <PropertyGroup>
         <RootNamespace>NeoVeldrid</RootNamespace>
         <IsPackable>true</IsPackable>
-        <Nullable>enable</Nullable>
         <IsAotCompatible>true</IsAotCompatible>
         <Description>RenderDoc integration for NeoVeldrid. Provides access to RenderDoc's in-application API.</Description>
         <PackageTags>Debug Profile 3D Graphics Direct3D DirectX Vulkan OpenGL Core Game</PackageTags>

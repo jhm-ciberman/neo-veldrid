@@ -166,7 +166,11 @@ class Program
         return 0;
     }
 
-    public static Stream OpenEmbeddedAssetStream(string name, Type t) => t.Assembly.GetManifestResourceStream(name);
+    public static Stream OpenEmbeddedAssetStream(string name, Type t)
+    {
+        return t.Assembly.GetManifestResourceStream(name)
+            ?? throw new InvalidOperationException("No embedded asset with the name " + name);
+    }
 
     public static Shader LoadShader(ResourceFactory factory, string set, ShaderStages stage, string entryPoint)
     {

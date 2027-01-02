@@ -10,12 +10,12 @@ namespace GettingStarted;
 
 class Program
 {
-    private static GraphicsDevice _graphicsDevice;
-    private static CommandList _commandList;
-    private static DeviceBuffer _vertexBuffer;
-    private static DeviceBuffer _indexBuffer;
-    private static Shader[] _shaders;
-    private static Pipeline _pipeline;
+    private static GraphicsDevice _graphicsDevice = null!;
+    private static CommandList _commandList = null!;
+    private static DeviceBuffer _vertexBuffer = null!;
+    private static DeviceBuffer _indexBuffer = null!;
+    private static Shader[] _shaders = null!;
+    private static Pipeline _pipeline = null!;
 
     private const string VertexCode = @"
 #version 450
@@ -58,7 +58,7 @@ void main()
             PreferDepthRangeZeroToOne = true
         };
 
-        string backendEnv = Environment.GetEnvironmentVariable("NEOVELDRID_BACKEND");
+        string? backendEnv = Environment.GetEnvironmentVariable("NEOVELDRID_BACKEND");
         GraphicsBackend backend = string.IsNullOrEmpty(backendEnv)
             ? GraphicsDevice.GetPlatformDefaultBackend()
             : backendEnv.ToLowerInvariant() switch
@@ -144,7 +144,7 @@ void main()
         pipelineDescription.ShaderSet = new ShaderSetDescription(
             vertexLayouts: new VertexLayoutDescription[] { vertexLayout },
             shaders: _shaders);
-        pipelineDescription.Outputs = _graphicsDevice.SwapchainFramebuffer.OutputDescription;
+        pipelineDescription.Outputs = _graphicsDevice.SwapchainFramebuffer!.OutputDescription;
 
         _pipeline = factory.CreateGraphicsPipeline(pipelineDescription);
 
@@ -157,7 +157,7 @@ void main()
         _commandList.Begin();
 
         // We want to render directly to the output window.
-        _commandList.SetFramebuffer(_graphicsDevice.SwapchainFramebuffer);
+        _commandList.SetFramebuffer(_graphicsDevice.SwapchainFramebuffer!);
         _commandList.ClearColorTarget(0, RgbaFloat.Black);
 
         // Set all relevant state to draw our quad.

@@ -15,17 +15,17 @@ namespace AnimatedMesh;
 
 public unsafe class AnimatedMesh : SampleApplication
 {
-    private DeviceBuffer _projectionBuffer;
-    private DeviceBuffer _viewBuffer;
-    private DeviceBuffer _worldBuffer;
-    private DeviceBuffer _vertexBuffer;
-    private DeviceBuffer _indexBuffer;
+    private DeviceBuffer _projectionBuffer = null!;
+    private DeviceBuffer _viewBuffer = null!;
+    private DeviceBuffer _worldBuffer = null!;
+    private DeviceBuffer _vertexBuffer = null!;
+    private DeviceBuffer _indexBuffer = null!;
     private uint _indexCount;
-    private DeviceBuffer _bonesBuffer;
-    private TextureView _texView;
-    private ResourceSet _rs;
-    private CommandList _cl;
-    private Pipeline _pipeline;
+    private DeviceBuffer _bonesBuffer = null!;
+    private TextureView _texView = null!;
+    private ResourceSet _rs = null!;
+    private CommandList _cl = null!;
+    private Pipeline _pipeline = null!;
 
     private static readonly Assimp _assimp = SampleBase.AssimpHelper.GetApi();
 
@@ -36,7 +36,7 @@ public unsafe class AnimatedMesh : SampleApplication
     private Silk.NET.Assimp.Mesh* _firstMesh;
     private BoneAnimInfo _boneAnimInfo = BoneAnimInfo.New();
     private Matrix4x4 _rootNodeInverseTransform;
-    private Matrix4x4[] _boneTransformations;
+    private Matrix4x4[] _boneTransformations = null!;
     private float _animationTimeScale = 1f;
 
     public AnimatedMesh(ApplicationWindow window) : base(window) { }
@@ -91,7 +91,7 @@ public unsafe class AnimatedMesh : SampleApplication
                     new ShaderDescription(ShaderStages.Vertex, Encoding.UTF8.GetBytes(VertexCode), "main"),
                     new ShaderDescription(ShaderStages.Fragment, Encoding.UTF8.GetBytes(FragmentCode), "main"))),
             layout,
-            GraphicsDevice.SwapchainFramebuffer.OutputDescription);
+            MainSwapchain.Framebuffer.OutputDescription);
         _pipeline = factory.CreateGraphicsPipeline(ref gpd);
 
         byte[] modelBytes;
@@ -192,7 +192,7 @@ public unsafe class AnimatedMesh : SampleApplication
         UpdateAnimation(deltaSeconds);
         UpdateUniforms();
         _cl.Begin();
-        _cl.SetFramebuffer(GraphicsDevice.SwapchainFramebuffer);
+        _cl.SetFramebuffer(MainSwapchain.Framebuffer);
         _cl.ClearColorTarget(0, RgbaFloat.Black);
         _cl.ClearDepthStencil(1f);
         _cl.SetPipeline(_pipeline);

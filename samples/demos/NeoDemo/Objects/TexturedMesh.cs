@@ -15,29 +15,29 @@ public class TexturedMesh : CullRenderable
 
     private readonly string _name;
     private readonly MeshData _meshData;
-    private readonly ImageSharpTexture _textureData;
-    private readonly ImageSharpTexture _alphaTextureData;
+    private readonly ImageSharpTexture? _textureData;
+    private readonly ImageSharpTexture? _alphaTextureData;
     private readonly Transform _transform = new Transform();
 
     private BoundingBox _centeredBounds;
-    private DeviceBuffer _vb;
-    private DeviceBuffer _ib;
+    private DeviceBuffer _vb = null!;
+    private DeviceBuffer _ib = null!;
     private int _indexCount;
-    private Texture _texture;
-    private Texture _alphamapTexture;
-    private TextureView _alphaMapView;
+    private Texture _texture = null!;
+    private Texture _alphamapTexture = null!;
+    private TextureView _alphaMapView = null!;
 
-    private Pipeline _pipeline;
-    private Pipeline _pipelineFrontCull;
-    private ResourceSet _mainProjViewRS;
-    private ResourceSet _mainSharedRS;
-    private ResourceSet _mainPerObjectRS;
-    private ResourceSet _reflectionRS;
-    private ResourceSet _noReflectionRS;
-    private Pipeline _shadowMapPipeline;
-    private ResourceSet[] _shadowMapResourceSets;
+    private Pipeline _pipeline = null!;
+    private Pipeline _pipelineFrontCull = null!;
+    private ResourceSet _mainProjViewRS = null!;
+    private ResourceSet _mainSharedRS = null!;
+    private ResourceSet _mainPerObjectRS = null!;
+    private ResourceSet _reflectionRS = null!;
+    private ResourceSet _noReflectionRS = null!;
+    private Pipeline _shadowMapPipeline = null!;
+    private ResourceSet[] _shadowMapResourceSets = null!;
 
-    private DeviceBuffer _worldAndInverseBuffer;
+    private DeviceBuffer _worldAndInverseBuffer = null!;
 
     private readonly DisposeCollector _disposeCollector = new DisposeCollector();
 
@@ -49,7 +49,7 @@ public class TexturedMesh : CullRenderable
 
     public Transform Transform => _transform;
 
-    public TexturedMesh(string name, MeshData meshData, ImageSharpTexture textureData, ImageSharpTexture alphaTexture, MaterialPropsAndBuffer materialProps)
+    public TexturedMesh(string name, MeshData meshData, ImageSharpTexture? textureData, ImageSharpTexture? alphaTexture, MaterialPropsAndBuffer materialProps)
     {
         _name = name;
         _meshData = meshData;

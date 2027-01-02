@@ -14,8 +14,8 @@ public unsafe class Model
 
     private static readonly Assimp _assimp = SampleBase.AssimpHelper.GetApi();
 
-    public DeviceBuffer VertexBuffer { get; private set; }
-    public DeviceBuffer IndexBuffer { get; private set; }
+    public DeviceBuffer VertexBuffer { get; private set; } = null!;
+    public DeviceBuffer IndexBuffer { get; private set; } = null!;
     public IndexFormat IndexFormat { get; private set; } = IndexFormat.UInt32;
     public uint IndexCount { get; private set; }
     public uint VertexCount { get; private set; }

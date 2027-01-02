@@ -14,7 +14,7 @@ public struct RenderItemIndex : IComparable<RenderItemIndex>, IComparable
         ItemIndex = itemIndex;
     }
 
-    public readonly int CompareTo(object obj)
+    public readonly int CompareTo(object? obj)
     {
         return ((IComparable)Key).CompareTo(obj);
     }

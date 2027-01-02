@@ -94,7 +94,7 @@ public class RenderQueue : IEnumerable<Renderable>
         private readonly List<RenderItemIndex> _indices;
         private readonly List<Renderable> _Renderables;
         private int _nextItemIndex;
-        private Renderable _currentItem;
+        private Renderable? _currentItem;
 
         public Enumerator(List<RenderItemIndex> indices, List<Renderable> Renderables)
         {
@@ -104,8 +104,8 @@ public class RenderQueue : IEnumerable<Renderable>
             _currentItem = null;
         }
 
-        public readonly Renderable Current => _currentItem;
-        readonly object IEnumerator.Current => _currentItem;
+        public readonly Renderable Current => _currentItem!;
+        readonly object? IEnumerator.Current => _currentItem;
 
         public readonly void Dispose()
         {
